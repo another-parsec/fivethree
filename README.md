@@ -1,9 +1,5 @@
 <p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/logo-light.svg" />
-    <img alt="fivethree" src="docs/logo-light.svg" height="48" />
-  </picture>
+  <img alt="fivethree" src="docs/logo-readme.svg" height="52" />
 </p>
 
 Embeddable, zero-dependency, client-side DNA viewer (`<fivethree-view>`) with Linear, Sequence
