@@ -1,0 +1,25 @@
+LOCUS       pLONG_NAME_EXAMPLE_LENTIVIRAL_CMV_EGFP_T2A_PURO_WPRE_U6_sgRNA_SCAFFOLD_EF1A_CAS9_BLASTICIDIN_AMPR_ColE1       120 bp    DNA     circular SYN 07-DEC-2026
+DEFINITION  Extremely long example plasmid title: third-generation lentiviral transfer vector
+            carrying a CMV-driven EGFP-T2A-PuroR cassette, a U6-driven sgRNA scaffold, an
+            EF1a-driven SpCas9-P2A-BlastR cassette, WPRE, and an ampicillin/ColE1 backbone.
+ACCESSION   LONG0001
+VERSION     LONG0001.1
+KEYWORDS    .
+SOURCE      synthetic construct
+  ORGANISM  synthetic construct
+            other sequences; artificial sequences.
+FEATURES             Location/Qualifiers
+     source          1..120
+                     /organism="synthetic construct"
+                     /mol_type="other DNA"
+     promoter        1..40
+                     /label="CMV_enhancer_promoter_with_an_unusually_long_label"
+     CDS             41..100
+                     /label="EGFP-T2A-PuroR_fusion_protein_with_very_long_name"
+                     /note="Example feature with a long name for layout testing"
+     terminator      101..120
+                     /label="WPRE_polyA_terminator_long_label_example"
+ORIGIN
+        1 gacattgatt attgactagt tattaatagt aatcaattac ggggtcatta gttcatagcc
+       61 catatatgga gttccgcgtt acataactta cggtaaatgg cccgcctggc tgaccgccca
+//

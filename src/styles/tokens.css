@@ -1,0 +1,113 @@
+/* Design tokens. Override any of these on `fivethree-view` / `.f3` (or via the `theme` option) to restyle. */
+:host,
+.f3-light {
+  /* Type: a clean UI sans, and a monospace for nucleotides, amino acids and recognition sites.
+     The named fonts are used when the host page loads them; otherwise the system fonts apply. */
+  --fivethree-font:
+    Inter, 'SF Pro Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --fivethree-mono:
+    'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --fivethree-radius: 6px;
+  --fivethree-radius-sm: 4px;
+
+  /* Soft neutrals. #181818 is the reference dark; control grays are steps above it. */
+  --fivethree-bg: #ffffff;
+  --fivethree-surface: #f8f8f8;
+  --fivethree-surface-2: #f0f0f0;
+  --fivethree-border: #e3e3e3;
+  --fivethree-border-strong: #cbcbcb;
+  --fivethree-dark: #181818;
+  --fivethree-text: var(--fivethree-dark);
+  --fivethree-muted: #666666;
+  --fivethree-faint: #9e9e9e; /* placeholder text: the empty state */
+  --fivethree-inverse: var(--fivethree-dark); /* tooltips and toasts */
+
+  /* Focus rings, switches and selected buttons. Feature, base and amino-acid color stays
+     teal, purple, pink and indigo-blue. */
+  --fivethree-accent: #3c3c3c;
+  --fivethree-accent-strong: var(--fivethree-dark);
+  --fivethree-accent-soft: rgba(24, 24, 24, 0.08);
+  --fivethree-on-accent: #ffffff;
+  --fivethree-active-bg: #2e2e2e; /* a pressed toolbar button */
+  --fivethree-active-text: #ffffff;
+  --fivethree-tm-l: 44%; /* lightness of the cold-to-hot melting temperature color */
+  --fivethree-stop: #d6303f; /* stop codons */
+  --fivethree-start: #1f9a4a; /* start methionine */
+  /* Amino acids by class: fills for codon chevrons (black ink on top), and deeper ink tones
+     for the sequence box (WCAG AA contrast on --fivethree-surface). Start Met and stops keep
+     their own colors. */
+  --fivethree-aa-polar: #5e9bbf; /* S T N Q Y */
+  --fivethree-aa-acidic: #3f82d8; /* D E */
+  --fivethree-aa-hydro: #a6afb3; /* A V L I M F W G P */
+  --fivethree-aa-cys: #e6d295; /* C */
+  --fivethree-aa-basic: #eab998; /* R K H */
+  --fivethree-aa-polar-ink: #1e7282; /* S T N Q Y */
+  --fivethree-aa-acidic-ink: #2558b8; /* D E */
+  --fivethree-aa-hydro-ink: #4f5861; /* A V L I M F W G P */
+  --fivethree-aa-cys-ink: #8f6710; /* C */
+  --fivethree-aa-basic-ink: #b55028; /* R K H */
+  --fivethree-sel: rgba(29, 91, 184, 0.2);
+  --fivethree-sel-edge: #1d5bb8; /* selection ends and the single-position cursor */
+  --fivethree-hit: rgba(190, 100, 145, 0.2);
+  --fivethree-hit-current: rgba(190, 100, 145, 0.5);
+  --fivethree-site: #5a5fa8;
+  --fivethree-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234a4a4a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); /* the arrow of a dropdown */
+  --fivethree-mark: #f3d36b; /* the part of a name a search matched */
+  --fivethree-mark-text: var(--fivethree-dark);
+  --fivethree-mark-line: #d0508f;
+  --fivethree-cut: #000000; /* cut lines and enzyme names in the Sequence view */
+  --fivethree-protease-cut: #d9480f; /* where a protease cuts a protein (TEV, HRV 3C, ...) */
+  --fivethree-protease-halo: #ffffff; /* the outline that keeps a cut readable on a colored bar */
+  --fivethree-auto-bg: #ece6f8; /* the purple "Auto" badge */
+  --fivethree-auto-text: #5e4a96;
+  --fivethree-warn-bg: #f0edf8;
+  --fivethree-warn-text: #5e4a96;
+  --fivethree-danger: #b8506f;
+  --fivethree-temp-hot-text: #a8431f;
+  --fivethree-temp-hot-bg: #fbeadf;
+  --fivethree-temp-cold-text: #25689a;
+  --fivethree-temp-cold-bg: #e3f0fa;
+  --fivethree-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05); /* floating menus, popovers and compact cards */
+
+  /* Nucleotides: muted and near black, just tinted enough to tell apart; AA contrast on white */
+  --fivethree-nt-a: #3a6862;
+  --fivethree-nt-c: #4a5679;
+  --fivethree-nt-g: #5f5079;
+  --fivethree-nt-t: #2a2f35; /* charcoal */
+
+  /* Feature kinds: desaturated mid-tones that carry white labels */
+  --fivethree-f-cds: #3f8791;
+  --fivethree-f-gene: #6aa3a8;
+  --fivethree-f-orf: #6b7685;
+  --fivethree-f-orf-ink: #3d4550;
+  --fivethree-f-promoter: #8068b4;
+  --fivethree-f-terminator: #c0708f;
+  --fivethree-f-origin: #e2b93b; /* yellow; its labels use the dark -ink color */
+  --fivethree-f-origin-ink: var(--fivethree-dark);
+  --fivethree-f-resistance: #a46bb0;
+  --fivethree-f-fluorescent: #4f9f96;
+  --fivethree-f-primer: #5f91c0;
+  --fivethree-f-tag: #9c92c6;
+  --fivethree-f-mcs: #7a9e8e;
+
+  /* Everything without a fixed kind (CDS, misc features, ...) cycles through these by name */
+  --fivethree-p-0: #3f8791;
+  --fivethree-p-1: #5f6fb5;
+  --fivethree-p-2: #b66a96;
+  --fivethree-p-3: #4d9bb0;
+  --fivethree-p-4: #8a67b0;
+  --fivethree-p-5: #4a9a8a;
+  --fivethree-p-6: #7580c8;
+  --fivethree-p-7: #b0607e;
+}
+
+/* "Color the bases" off: every view, tooltip and export draws A/C/G/T in the plain text color. */
+.f3.f3-plain-bases.f3-plain-bases.f3-plain-bases {
+  --fivethree-nt-a: var(--fivethree-text);
+  --fivethree-nt-c: var(--fivethree-text);
+  --fivethree-nt-g: var(--fivethree-text);
+  --fivethree-nt-t: var(--fivethree-text);
+}

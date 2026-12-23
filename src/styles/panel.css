@@ -1,0 +1,1306 @@
+/* ---------- Info panel ---------- */
+.f3-panel {
+  position: relative;
+  display: none;
+  width: 300px;
+  padding: 10px 14px 14px;
+  overflow: auto;
+  text-align: left;
+  background: var(--fivethree-bg);
+  border-left: 1px solid var(--fivethree-border);
+}
+.f3-resizing {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: col-resize;
+}
+.f3-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 8;
+  width: 6px;
+  cursor: col-resize;
+}
+.f3-resize-handle-right {
+  left: -3px;
+}
+.f3-resize-handle-left {
+  right: -3px;
+}
+.f3-resize-handle::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  content: '';
+  background: transparent;
+  transition: background 0.12s;
+}
+.f3-resize-handle:hover::after,
+.f3-resize-handle.f3-resizing::after {
+  background: var(--fivethree-accent);
+}
+.f3-compact .f3-resize-handle {
+  display: none;
+}
+.f3-panel-open {
+  display: flex;
+  flex-direction: column;
+}
+.f3-panel-open > * {
+  flex: none;
+}
+/* The sequence box is anchored at the bottom; the facts and sections above it scroll on their own */
+.f3-panel-open {
+  overflow: hidden;
+}
+.f3-panel-open > .f3-panel-data {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -14px;
+  padding: 0 14px;
+  overflow: auto;
+}
+.f3-panel-open > .f3-seqbox {
+  flex: none;
+  height: 200px;
+  min-height: 0;
+  margin: 8px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--fivethree-border);
+}
+.f3-compact .f3-main {
+  flex-direction: column;
+}
+/* Compact: the panel floats over the bottom of the map (a card, like the settings panel) instead
+   of taking room from it, so the DNA view never changes size when it opens. */
+.f3-compact .f3-panel {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 5;
+  width: auto;
+  min-height: 0;
+  max-height: 62%;
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: 6px;
+  box-shadow: var(--fivethree-shadow);
+}
+/* Beside the floating feature list rather than under it */
+.f3-compact .f3-main:has(.f3-feature-list-open) .f3-panel {
+  left: calc(max(100% / 3, 240px) + 16px);
+}
+/* Compact: the panel sits under the map, so every pixel counts. Tighter padding and section gaps,
+   facts laid out two pairs per row, and a shorter sequence box show more at once. */
+.f3-compact .f3-panel {
+  padding: 8px 12px 10px;
+  font-size: 12px;
+}
+.f3-compact .f3-panel-head:has(.f3-panel-close) {
+  top: -8px;
+  margin: -8px -12px 0;
+  padding: 8px 12px 4px;
+}
+.f3-compact .f3-panel h4 {
+  margin: 8px 0 3px;
+}
+.f3-compact .f3-panel-note {
+  margin-top: 4px;
+}
+.f3-compact .f3-facts {
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 2px 12px;
+  margin: 6px 0;
+}
+.f3-compact .f3-facts-wide {
+  grid-template-columns: auto 1fr;
+}
+.f3-compact .f3-facts dd {
+  font-size: 12px;
+}
+.f3-compact .f3-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0 18px;
+}
+.f3-compact .f3-counts li {
+  padding: 1px 0;
+}
+.f3-compact .f3-panel-open > .f3-seqbox {
+  gap: 4px;
+}
+.f3-compact .f3-seqbox-mode {
+  height: 22px;
+}
+.f3-compact .f3-seqbox-body {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.f3-compact .f3-sec[data-sec='types'] .f3-sec-body {
+  max-height: 72px;
+}
+/* Compact: one column the full width of the card, so the sequence gets room to breathe instead of a
+   third of it. Order: title, the key facts as one wrapping line, the sequence, then the rest (details,
+   protein statistics, feature types) below, reached by scrolling the card. */
+.f3-compact .f3-panel-open > .f3-panel-data {
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+.f3-compact .f3-panel-open > .f3-seqbox {
+  flex: none;
+  height: 104px;
+  min-height: 0;
+  margin: 4px 0 2px;
+}
+/* The facts read as a sentence: label, value, label, value... and wrap where the card ends */
+.f3-compact .f3-panel-open .f3-facts:not(.f3-facts-wide) {
+  display: block;
+  margin: 2px 0;
+  line-height: 1.6;
+}
+.f3-compact .f3-panel-open .f3-facts:not(.f3-facts-wide) dt,
+.f3-compact .f3-panel-open .f3-facts:not(.f3-facts-wide) dd {
+  display: inline;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.f3-compact .f3-panel-open .f3-facts:not(.f3-facts-wide) dt::after {
+  content: '\00a0';
+}
+.f3-compact .f3-panel-open .f3-facts:not(.f3-facts-wide) dd {
+  margin-right: 14px;
+}
+.f3-compact .f3-panel-open .f3-counts {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+/* Keep the map usable: it never collapses below a minimum, and the side panels
+   share the remaining space when both are open. */
+.f3-compact .f3-stage {
+  flex: 1 1 0;
+  min-height: 220px;
+}
+/* Always-visible scrollbars (overlay scrollbars on macOS hide that content scrolls) */
+.f3-compact .f3-panel,
+.f3-compact .f3-feature-list-body {
+  scrollbar-color: var(--fivethree-muted) transparent;
+  scrollbar-width: thin;
+}
+.f3-compact .f3-panel::-webkit-scrollbar,
+.f3-compact .f3-feature-list-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.f3-compact .f3-panel::-webkit-scrollbar-thumb,
+.f3-compact .f3-feature-list-body::-webkit-scrollbar-thumb {
+  background: var(--fivethree-muted);
+  border-radius: 4px;
+}
+/* Fade hint at the bottom edge showing there is more to scroll to */
+.f3-compact .f3-panel,
+.f3-compact .f3-feature-list-body {
+  background:
+    linear-gradient(var(--fivethree-bg) 30%, transparent) top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--fivethree-bg) 70%) bottom / 100% 24px no-repeat local,
+    linear-gradient(rgba(0, 0, 0, 0.18), transparent) top / 100% 8px no-repeat scroll,
+    linear-gradient(transparent, rgba(0, 0, 0, 0.18)) bottom / 100% 8px no-repeat scroll,
+    var(--fivethree-bg);
+}
+.f3-panel h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-panel .f3-record-title {
+  text-align: left;
+  font-family: var(--fivethree-mono);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-ligatures: none;
+}
+.f3-panel h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fivethree-muted);
+}
+.f3-panel h4 {
+  justify-content: flex-start;
+}
+.f3-sec-head:has(.f3-protein-frame) .f3-sec-toggle {
+  flex: 1;
+  width: auto;
+}
+.f3-protein-frame.f3-seqbox-frame-anchor {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  display: flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+  height: 18px;
+}
+.f3-protein-frame-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fivethree-text);
+  white-space: nowrap;
+}
+.f3-protein-frame .f3-seqbox-frame {
+  width: 18px;
+  height: 18px;
+}
+.f3-sec[data-sec='protein'] {
+  position: relative;
+  z-index: 2;
+}
+/* Sections that fold away behind a chevron */
+.f3-sec-toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  padding: 2px 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+.f3-sec-toggle:hover {
+  color: var(--fivethree-text);
+}
+.f3-sec-toggle:focus-visible {
+  outline: 2px solid var(--fivethree-accent);
+  outline-offset: 1px;
+}
+.f3-sec-toggle i {
+  display: inline-block;
+  width: 10px;
+  font-size: 9px;
+  text-align: center;
+  transition: transform 0.12s;
+}
+.f3-sec-toggle[aria-expanded='true'] i {
+  transform: rotate(90deg);
+}
+.f3-sec {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--fivethree-border);
+}
+.f3-sec > h4 {
+  margin-top: 0;
+}
+.f3-sec-body {
+  padding-left: 5px;
+}
+.f3-sec-folded .f3-sec-body {
+  display: none;
+}
+.f3-sec[data-sec='types'] .f3-sec-body {
+  max-height: 100px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.f3-panel-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.f3-panel-head-sel {
+  flex-direction: column;
+  gap: 6px;
+}
+.f3-panel-head-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.f3-panel-back {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  padding: 2px 6px 2px 2px;
+  font: 500 11.5px var(--fivethree-font);
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--fivethree-radius-sm);
+  transition:
+    color 0.12s,
+    background 0.12s;
+}
+.f3-panel-back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-panel-back i {
+  flex: none;
+  font-size: 9px;
+  transform: rotate(-90deg);
+}
+.f3-panel-back:hover,
+.f3-panel-back:focus-visible {
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface);
+  outline: none;
+}
+.f3-panel-head-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+}
+/* Swatch, name and badges wrap among themselves; the close button never moves. */
+.f3-panel-head-main {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.f3-panel-head-main h3 {
+  max-width: 100%;
+  text-align: left;
+}
+.f3-panel-close {
+  flex: none;
+  margin-left: auto;
+}
+/* Stays at the top of the panel, with the close button in its right corner, while it scrolls */
+.f3-panel-head:has(.f3-panel-close) {
+  position: sticky;
+  top: -10px;
+  z-index: 2;
+  margin: -10px -14px 0;
+  padding: 10px 14px 4px;
+  background: var(--fivethree-bg);
+}
+.f3-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.f3-badge {
+  flex: none;
+  padding: 1px 7px;
+  font-size: 11px;
+  color: var(--fivethree-muted);
+  background: var(--fivethree-surface-2);
+  border-radius: 4px;
+}
+.f3-panel-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+}
+.f3-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 14px;
+  margin: 10px 0;
+}
+.f3-facts dt {
+  color: var(--fivethree-muted);
+}
+.f3-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.f3-tm {
+  font-weight: 600;
+}
+.f3-gc {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.f3-gc-bar {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 4px;
+  overflow: hidden;
+  background: var(--fivethree-surface-2);
+  border-radius: 999px;
+}
+.f3-gc-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  background: var(--fivethree-accent);
+  border-radius: 999px;
+}
+.f3-facts dd {
+  font-size: 12px;
+}
+.f3-facts-wide dd {
+  font-family: var(--fivethree-font);
+  font-size: 13px;
+  font-variant-numeric: normal;
+  text-align: left;
+}
+.f3-counts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.f3-counts li {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 0;
+}
+.f3-count-btn {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  width: 100%;
+  padding: 3px 6px;
+  margin: 0 -6px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--fivethree-radius-sm);
+  transition: background 0.12s;
+}
+.f3-count-btn:hover,
+.f3-count-btn:focus-visible {
+  background: var(--fivethree-surface);
+  outline: none;
+}
+.f3-count-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.f3-count-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-count-btn b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.f3-muted {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fivethree-muted);
+}
+
+/* ---------- Empty / loading / error ---------- */
+.f3-state {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  color: var(--fivethree-muted);
+  background: var(--fivethree-bg);
+}
+.f3-state h3 {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fivethree-text);
+}
+.f3-state p {
+  max-width: 340px;
+  margin: 0;
+}
+.f3-state-icon {
+  font-size: 34px;
+  color: var(--fivethree-accent);
+  opacity: 0.85;
+}
+/* Nothing loaded: quiet, light gray text, no accent */
+.f3-state[data-kind='empty'] .f3-state-icon {
+  color: var(--fivethree-faint);
+  opacity: 0.8;
+}
+.f3-state .f3-state-lead {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--fivethree-faint);
+}
+.f3-state[data-kind='loading'] .f3-state-lead {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fivethree-text);
+}
+.f3-state-hint {
+  font-size: 12px;
+  color: var(--fivethree-faint);
+  opacity: 0.85;
+}
+.f3-state[data-kind='error'] .f3-state-icon {
+  color: var(--fivethree-danger);
+}
+.f3-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  font: 500 13px var(--fivethree-font);
+  color: var(--fivethree-on-accent);
+  background: var(--fivethree-accent);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.f3-cta:hover {
+  background: var(--fivethree-accent-strong);
+}
+
+/* ---------- Toast ---------- */
+.f3-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 20;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #fff;
+  pointer-events: none;
+  background: var(--fivethree-inverse);
+  border-radius: 4px;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+.f3-toast[data-kind='warn'] {
+  background: #5e4a96;
+}
+.f3-toast-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Keyboard help ---------- */
+.f3-help {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(24, 24, 24, 0.4);
+}
+.f3-help-card {
+  width: min(640px, 100%);
+  max-height: 100%;
+  padding: 16px 20px;
+  overflow: auto;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: 6px;
+  box-shadow: var(--fivethree-shadow);
+}
+.f3-help-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.f3-help-card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.f3-help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 28px;
+}
+.f3-help h4 {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fivethree-muted);
+}
+.f3-help ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.f3-help li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+/* ---------- Sequence box (in the panel) ---------- */
+.f3-seqbox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.f3-panel-open > .f3-seqbox.f3-seqbox-compact {
+  height: auto;
+  margin-top: 6px;
+  padding-top: 8px;
+}
+.f3-seqbox-compact .f3-seqbox-head,
+.f3-seqbox-compact .f3-seqbox-modes,
+.f3-seqbox-compact .f3-seqbox-framepick-wrap,
+.f3-seqbox-compact .f3-seqbox-framepick,
+.f3-seqbox-compact .f3-seqbox-field,
+.f3-seqbox-compact .f3-seqbox-note {
+  display: none;
+}
+.f3-seqbox-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.f3-seqbox-bar[hidden] {
+  display: none;
+}
+.f3-seqbox-bar-toggle {
+  display: inline-flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  padding: 3px 4px;
+  font: 500 12px var(--fivethree-font);
+  color: var(--fivethree-muted);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--fivethree-radius-sm);
+  transition:
+    color 0.12s,
+    background 0.12s;
+}
+.f3-seqbox-bar-toggle:hover,
+.f3-seqbox-bar-toggle:focus-visible {
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface);
+  outline: none;
+}
+.f3-seqbox-bar-toggle i {
+  display: inline-block;
+  width: 10px;
+  font-size: 9px;
+  text-align: center;
+  transition: transform 0.12s;
+}
+.f3-seqbox-bar-toggle[aria-expanded='true'] i {
+  transform: rotate(90deg);
+}
+.f3-seqbox-bar-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+}
+.f3-seqbox-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.f3-seqbox-modes {
+  position: relative;
+  z-index: 3;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  padding: 2px;
+  background: var(--fivethree-surface-2);
+  border-radius: 4px;
+}
+.f3-seqbox-protein-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.f3-seqbox-protein-wrap > .f3-seqbox-mode {
+  flex: 1;
+  min-width: 0;
+}
+.f3-seqbox-protein-wrap:has([data-role='frame']:not([hidden])) > .f3-seqbox-mode {
+  padding-right: 22px;
+}
+.f3-seqbox-frame-anchor {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+}
+.f3-seqbox-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 100%;
+  padding: 0;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+.f3-seqbox-frame:hover,
+.f3-seqbox-frame[aria-expanded='true'] {
+  color: var(--fivethree-text);
+  background: var(--fivethree-bg);
+}
+.f3-seqbox-frame[hidden] {
+  display: none;
+}
+.f3-seqbox-frames {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  min-width: 112px;
+  margin-top: 4px;
+  padding: 4px;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: 4px;
+  box-shadow: var(--fivethree-shadow);
+}
+.f3-seqbox-frames::before {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  left: 0;
+  height: 6px;
+  content: '';
+}
+.f3-seqbox-frame-anchor:hover .f3-seqbox-frames,
+.f3-seqbox-frame-anchor:focus-within .f3-seqbox-frames,
+.f3-seqbox-frame[aria-expanded='true'] + .f3-seqbox-frames {
+  display: flex;
+}
+.f3-seqbox-frames[hidden] {
+  display: none;
+}
+.f3-seqbox-frames button {
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--fivethree-text);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+.f3-seqbox-frames button:hover,
+.f3-seqbox-frames button:focus-visible {
+  background: var(--fivethree-surface-2);
+}
+.f3-seqbox-frames button.f3-active {
+  color: var(--fivethree-accent-strong);
+  background: var(--fivethree-accent-soft);
+}
+.f3-seqbox-frames-rule {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--fivethree-border);
+}
+.f3-seqbox-mode {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+.f3-seqbox-mode i {
+  font-size: 11px;
+}
+.f3-seqbox-mode.f3-active {
+  color: var(--fivethree-text);
+  background: var(--fivethree-bg);
+}
+.f3-seqbox-mode.f3-active i {
+  color: var(--fivethree-accent);
+}
+.f3-seqbox-mode:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.f3-seqbox-field {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* Reverse-complement toggle and copy button sit beside the DNA / Protein switcher so the
+   sequence body keeps its full width and every residue remains hoverable. */
+.f3-seqbox-tools {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+  margin-left: auto;
+}
+.f3-seqbox-tools [hidden] {
+  display: none;
+}
+.f3-seqbox .f3-copied {
+  color: var(--fivethree-accent);
+}
+.f3-seqbox-body {
+  box-sizing: border-box;
+  min-height: 44px;
+  height: 100%;
+  max-height: 100%;
+  padding: 8px 10px 10px;
+  overflow-y: auto;
+  font: 13px/1.55 var(--fivethree-mono);
+  font-variant-ligatures: none;
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface);
+  border: 1px solid var(--fivethree-border);
+  border-radius: 4px;
+  outline: none;
+  user-select: text;
+}
+.f3-seqbox-body.f3-seqbox-indices {
+  padding-top: 4px;
+}
+.f3-seqbox-space {
+  position: relative;
+}
+.f3-seqbox-window {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+.f3-seqbox-row {
+  box-sizing: border-box;
+  height: 20px; /* ROW_HEIGHT in sequenceBox.js */
+  line-height: 20px;
+  white-space: nowrap;
+}
+.f3-seqbox-indices .f3-seqbox-row {
+  height: 28px; /* ROW_HEIGHT_IDX in sequenceBox.js (10px index band + 18px text) */
+  padding-top: 10px;
+  line-height: 18px;
+}
+/*
+ * Where an enzyme cuts, drawn as in the Sequence view: a 2px line down through the cut and, for a
+ * sticky end, a step under the letters to a second line where the other strand is cut. Each mark
+ * reserves 6px horizontally (2px of air on each side of the 2px line) and drops the step below the
+ * line box so neither vertical nor horizontal lines crowd the bases. `--n` is the number of bases
+ * between the lines and `--cw` the measured width of one base.
+ */
+.f3-cutmark {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 20px;
+  vertical-align: top;
+  text-decoration: none;
+}
+.f3-seqbox-indices .f3-cutmark {
+  height: 18px;
+}
+.f3-cutmark::before,
+.f3-cutmark::after {
+  position: absolute;
+  top: 1px;
+  background: var(--fivethree-cut);
+  content: '';
+}
+.f3-cutmark::before {
+  bottom: -1px;
+  left: 2px;
+  width: 2px;
+}
+.f3-seqbox-protease .f3-cutmark::before {
+  background: var(--fivethree-protease-cut);
+}
+.f3-cutmark-sticky::before {
+  bottom: -3px; /* meets the step cleanly at the corner */
+}
+.f3-cutmark-low::before {
+  top: calc(100% + 1px); /* hangs down from the step */
+  bottom: -8px;
+}
+.f3-cutmark-span::after {
+  top: auto;
+  bottom: -3px; /* runs cleanly below the letters */
+  left: 2px;
+  width: calc(var(--n) * var(--cw, 1ch) + 8px);
+  height: 2px;
+}
+.f3-seqbox-body:focus-visible {
+  border-color: var(--fivethree-accent);
+}
+.f3-seqbox-body i {
+  font-style: normal;
+}
+.f3-seqbox-indices i[data-idx] {
+  position: relative;
+}
+.f3-seqbox-indices i[data-idx]::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  font-size: 8.5px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--fivethree-faint);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  content: attr(data-idx);
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+.f3-seqbox-indices i[data-idx-edge='l']::before {
+  left: 0;
+  transform: none;
+}
+.f3-seqbox-indices i[data-idx-edge='r']::before {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.f3-seqbox-body i[data-i]:hover {
+  background: color-mix(in srgb, var(--fivethree-accent) 26%, transparent);
+}
+.f3-seqbox-body .f3-n-A {
+  color: var(--fivethree-nt-a);
+}
+.f3-seqbox-body .f3-n-C {
+  color: var(--fivethree-nt-c);
+}
+.f3-seqbox-body .f3-n-G {
+  color: var(--fivethree-nt-g);
+}
+.f3-seqbox-body .f3-n-T {
+  color: var(--fivethree-nt-t);
+}
+.f3-seqbox-protein {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+/* Hovering the ORF controls dims residues outside the longest open stretch and tints the ORF */
+.f3-seqbox-orf-hi i:not([data-orf]) {
+  opacity: 0.25;
+}
+.f3-seqbox-orf-hi i[data-orf] {
+  background: color-mix(in srgb, var(--fivethree-accent) 16%, transparent);
+  border-radius: 2px;
+}
+.f3-seqbox-note:empty {
+  display: none;
+}
+.f3-seqbox-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--fivethree-muted);
+  font-variant-numeric: tabular-nums;
+}
+.f3-seqbox-note .f3-btn-text,
+.f3-seqbox-note span {
+  display: inline;
+}
+.f3-seqbox-note .f3-orf-group,
+.f3-seqbox-note .f3-seqbox-orf-group {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+.f3-seqbox-orf-label {
+  padding: 1px 4px;
+  margin-left: -4px;
+  font: inherit;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+}
+.f3-seqbox-orf-label:hover,
+.f3-seqbox-orf-label:focus-visible {
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface-2);
+  outline: none;
+}
+.f3-seqbox-note-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  font-size: 11px;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+}
+.f3-seqbox-note-btn:hover,
+.f3-seqbox-note-btn:focus-visible {
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface-2);
+  outline: none;
+}
+.f3-seqbox-note .f3-link {
+  font-size: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.f3-badge-auto {
+  color: var(--fivethree-auto-text);
+  white-space: nowrap;
+  background: var(--fivethree-auto-bg);
+}
+.f3-badge-class {
+  color: var(--fivethree-accent-strong);
+  background: var(--fivethree-accent-soft);
+}
+.f3-badge-protease {
+  color: var(--fivethree-protease-cut);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--fivethree-protease-cut) 12%, transparent);
+}
+
+/* Reverse-complement toggle: off is neutral, on is a solid accent */
+.f3-seqbox-tools .f3-seqbox-toggle[aria-pressed='true'] {
+  color: var(--fivethree-on-accent);
+  background: var(--fivethree-accent);
+  border-color: var(--fivethree-accent);
+}
+.f3-seqbox-tools .f3-seqbox-toggle[aria-pressed='true']:hover {
+  background: var(--fivethree-accent-strong);
+  border-color: var(--fivethree-accent-strong);
+}
+/* Position-indices toggle: subtle soft highlight when on, muted when off */
+.f3-seqbox-tools .f3-seqbox-idx-toggle {
+  color: var(--fivethree-muted);
+}
+.f3-seqbox-tools .f3-seqbox-idx-toggle[aria-pressed='true'],
+.f3-seqbox-tools .f3-seqbox-idx-toggle[aria-pressed='true']:hover {
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface-2);
+}
+
+/* The six reading frames: one compact segmented strip (+1..+3 | -1..-3), longest marked with a dot */
+.f3-seqbox-framepick-wrap {
+  position: relative;
+  z-index: 4;
+}
+.f3-seqbox-framepick-wrap:has(> .f3-seqbox-framepick[hidden]) {
+  display: none;
+}
+.f3-seqbox-framepick {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 2px;
+  background: var(--fivethree-surface-2);
+  border-radius: 4px;
+}
+.f3-seqbox-framepick[hidden] {
+  display: none;
+}
+/* Hover preview card over the sequence box: mini ORF/stop track bar + longest ORF snippet */
+.f3-frame-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  font-size: 11px;
+  color: var(--fivethree-text);
+  pointer-events: none;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: 5px;
+  box-shadow: var(--fivethree-shadow);
+  font-variant-numeric: tabular-nums;
+}
+.f3-frame-tip[hidden] {
+  display: none;
+}
+.f3-frame-tip-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.f3-frame-tip-head b {
+  font-weight: 600;
+}
+.f3-frame-tip-head span {
+  color: var(--fivethree-muted);
+}
+.f3-frame-bar {
+  position: relative;
+  height: 7px;
+  overflow: hidden;
+  background: var(--fivethree-surface-2);
+  border-radius: 3px;
+}
+.f3-frame-bar-orf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--fivethree-accent) 45%, transparent);
+  border-radius: 2px;
+}
+.f3-frame-bar-orf.f3-longest {
+  background: var(--fivethree-accent);
+}
+.f3-frame-bar-met {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--fivethree-start);
+}
+.f3-frame-bar-stop {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--fivethree-stop);
+}
+.f3-frame-snippet {
+  overflow: hidden;
+  font: 11px/1.3 var(--fivethree-mono);
+  color: var(--fivethree-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-frame-snippet-empty {
+  font-family: var(--fivethree-font);
+  font-style: italic;
+}
+.f3-seqbox-framepick-sep {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: var(--fivethree-border-strong);
+}
+.f3-seqbox-framepick button {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.f3-seqbox-framepick button.f3-longest::after {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  background: var(--fivethree-accent);
+  border-radius: 50%;
+  content: '';
+}
+.f3-seqbox-framepick button:hover {
+  color: var(--fivethree-text);
+}
+.f3-seqbox-framepick button.f3-active {
+  font-weight: 600;
+  color: var(--fivethree-text);
+  background: var(--fivethree-bg);
+}
+.f3-seqbox-framepick button:focus-visible {
+  outline: 2px solid var(--fivethree-accent);
+  outline-offset: 1px;
+}
+/* Compact: the single-row frame strip adds one compact row */
+.f3-compact .f3-panel-open > .f3-seqbox:has(.f3-seqbox-framepick:not([hidden])) {
+  height: 144px;
+}

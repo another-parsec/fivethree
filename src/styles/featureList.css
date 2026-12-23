@@ -1,0 +1,1167 @@
+/* Floating Features toggle (top-left of the map) */
+.f3-feature-list-fab {
+  top: 14px;
+  left: 14px;
+}
+
+/* ---------- Feature list (side panel) ---------- */
+.f3-feature-list {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 280px;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--fivethree-bg);
+  border-right: 1px solid var(--fivethree-border);
+}
+.f3-feature-list-open {
+  display: flex;
+}
+/* Compact: stacking the list above the map left no room to search or read it, so it floats over
+   the map like the settings panel: a card down the left side, a third of the viewer wide and nearly
+   full height, with the map visible beside it. */
+.f3-compact .f3-feature-list {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 6;
+  width: calc(100% / 3);
+  min-width: 240px;
+  max-width: calc(100% - 16px);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: var(--fivethree-radius);
+  box-shadow: var(--fivethree-shadow);
+}
+.f3-compact:has(.f3-searchbar:not([style*='display: none'])) .f3-feature-list {
+  top: 52px;
+}
+.f3-feature-list-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 14px 8px;
+}
+.f3-feature-list-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.f3-feature-list-count {
+  font-size: 12px;
+  color: var(--fivethree-muted);
+}
+.f3-feature-list-close {
+  margin-left: auto;
+}
+.f3-feature-list-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 0 14px 8px;
+  padding: 3px;
+  background: var(--fivethree-surface);
+  border-radius: var(--fivethree-radius);
+}
+.f3-feature-list-tabs [role='tab'] {
+  flex: 1;
+  height: 26px;
+  padding: 0 4px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  font: inherit;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+.f3-feature-list-tabs [role='tab']:hover:not([aria-selected='true']) {
+  color: var(--fivethree-text);
+}
+.f3-feature-list-tabs [role='tab'][aria-selected='true'] {
+  font-weight: 600;
+  color: var(--fivethree-text);
+  background: var(--fivethree-bg);
+  box-shadow: inset 0 0 0 1px var(--fivethree-border);
+}
+.f3-feature-list-kind {
+  display: block;
+  margin: 0 14px 8px;
+}
+.f3-feature-list-kind[hidden] {
+  display: none;
+}
+.f3-feature-list-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 14px 8px;
+}
+.f3-feature-list-controls .f3-feature-list-kind {
+  flex: 0 0 42%;
+  min-width: 0;
+  margin: 0;
+}
+.f3-feature-list-controls .f3-feature-list-search {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.f3-feature-list-map {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.f3-feature-list-map:hover {
+  color: var(--fivethree-text);
+}
+.f3-feature-list-map input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.f3-feature-list-switch {
+  position: relative;
+  width: 24px;
+  height: 14px;
+  background: var(--fivethree-border-strong);
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+.f3-feature-list-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  content: '';
+  background: #fff;
+  border-radius: 50%;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.f3-feature-list-map input:checked + .f3-feature-list-switch {
+  background: var(--fivethree-accent-strong);
+}
+.f3-feature-list-map input:checked + .f3-feature-list-switch::after {
+  background: var(--fivethree-on-accent);
+  transform: translateX(10px);
+}
+.f3-feature-list-map input:focus-visible + .f3-feature-list-switch {
+  outline: 2px solid var(--fivethree-accent);
+  outline-offset: 2px;
+}
+.f3-feature-list-kind select {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface);
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius);
+}
+.f3-feature-list-search {
+  display: flex;
+  box-sizing: border-box;
+  height: 30px;
+  gap: 8px;
+  align-items: center;
+  margin: 0 14px 8px;
+  padding: 0 10px;
+  cursor: text;
+  background: var(--fivethree-surface);
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius-sm);
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+.f3-feature-list-search:hover {
+  border-color: var(--fivethree-border-strong);
+}
+.f3-feature-list-search:focus-within {
+  background: var(--fivethree-bg);
+  border-color: var(--fivethree-accent);
+  outline: 2px solid var(--fivethree-accent-soft);
+}
+.f3-feature-list-search i {
+  font-size: 12px;
+  color: var(--fivethree-muted);
+}
+.f3-feature-list-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fivethree-text);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.f3-feature-list-clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  color: var(--fivethree-muted);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.f3-feature-list-clear:hover,
+.f3-feature-list-clear:focus-visible {
+  color: var(--fivethree-text);
+}
+.f3-feature-list-clear[hidden] {
+  display: none;
+}
+.f3-feature-list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 14px 8px;
+  font-size: 11.5px;
+}
+.f3-feature-list-bar[hidden] {
+  display: none;
+}
+.f3-feature-list-chip {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 8px;
+  font: 500 11px/1.3 var(--fivethree-font);
+  color: var(--fivethree-accent-strong);
+  cursor: pointer;
+  background: var(--fivethree-accent-soft);
+  border: 0;
+  border-radius: 999px;
+  transition: background 0.12s;
+}
+.f3-feature-list-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-feature-list-chip i {
+  flex: none;
+  font-size: 9px;
+  opacity: 0.75;
+}
+.f3-feature-list-chip:hover {
+  background: color-mix(in srgb, var(--fivethree-accent) 22%, transparent);
+}
+.f3-feature-list-hidden-note {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+  color: var(--fivethree-muted);
+  font-variant-numeric: tabular-nums;
+}
+.f3-feature-list-hidden-note .f3-link {
+  font-size: inherit;
+  font-weight: 500;
+}
+.f3-feature-list-map-off .f3-feature-list-eye {
+  opacity: 0.4;
+}
+.f3-feature-list-body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px 12px;
+  overflow: auto;
+  border-top: 1px solid var(--fivethree-border);
+}
+.f3-feature-list-spacer {
+  position: relative;
+  width: 100%;
+}
+.f3-feature-list-window {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+.f3-feature-list-empty {
+  margin: 12px 8px;
+  font-size: 13px;
+  color: var(--fivethree-muted);
+}
+.f3-feature-list-row {
+  display: flex;
+  align-items: center;
+  height: 48px;
+}
+.f3-feature-list-eye {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 0 0 2px;
+  padding: 0;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--fivethree-radius);
+}
+.f3-feature-list-eye:hover,
+.f3-feature-list-eye:focus-visible {
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface);
+}
+.f3-feature-list-eye[aria-pressed='false'] {
+  color: var(--fivethree-muted);
+}
+.f3-feature-list-row .f3-feature-list-item {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.f3-feature-list-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 6px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--fivethree-radius);
+}
+.f3-feature-list-item {
+  transition: background 0.12s;
+}
+.f3-feature-list-item:hover {
+  background: var(--fivethree-surface);
+}
+.f3-feature-list-item:focus-visible {
+  outline: 2px solid var(--fivethree-accent);
+  outline-offset: -2px;
+}
+.f3-feature-list-item-selected {
+  background: var(--fivethree-accent-soft);
+}
+.f3-feature-list-item-hidden {
+  opacity: 0.55;
+}
+.f3-feature-list-class {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  font-size: 13px;
+}
+.f3-feature-list-class i {
+  line-height: 1;
+}
+.f3-feature-list-text {
+  flex: 1;
+  min-width: 0;
+}
+.f3-feature-list-name {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-feature-list-name-enzyme {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.f3-feature-list-enzyme {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.f3-feature-list-site {
+  flex: none;
+  font: 11px var(--fivethree-mono);
+  font-weight: 400;
+  color: var(--fivethree-muted);
+  font-variant-ligatures: none;
+}
+.f3-feature-list-cuts {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fivethree-muted);
+  background: var(--fivethree-accent-soft);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.f3-feature-list-meta.f3-feature-list-hit {
+  font-size: 10px;
+  font-style: italic;
+}
+
+.f3-feature-list-meta {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--fivethree-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-feature-list-auto {
+  font-size: 10px;
+}
+
+/* Filter button and its hover menu */
+.f3-feature-list-controls .f3-feature-list-search {
+  order: 1;
+}
+.f3-feature-list-filter {
+  position: relative;
+  order: 2;
+  flex: none;
+}
+.f3-feature-list-filter[hidden] {
+  display: none;
+}
+.f3-feature-list-filter-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: var(--fivethree-surface);
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius-sm);
+  transition:
+    color 0.12s,
+    border-color 0.12s,
+    background 0.12s;
+}
+.f3-feature-list-filter-btn:hover,
+.f3-feature-list-filter.f3-open .f3-feature-list-filter-btn {
+  color: var(--fivethree-text);
+  border-color: var(--fivethree-border-strong);
+}
+.f3-feature-list-filter-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  background: var(--fivethree-accent-strong);
+  border-radius: 50%;
+}
+.f3-feature-list-filter-dot[hidden] {
+  display: none;
+}
+.f3-feature-list-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  display: none;
+  box-sizing: border-box;
+  min-width: 180px;
+  max-height: 320px;
+  margin-top: 2px;
+  padding: 4px;
+  overflow: auto;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: var(--fivethree-radius);
+  box-shadow: var(--fivethree-shadow);
+}
+/* A bridge so the pointer can cross the gap without closing the menu. */
+.f3-feature-list-menu::before {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  left: 0;
+  height: 6px;
+  content: '';
+}
+.f3-feature-list-filter.f3-open .f3-feature-list-menu {
+  display: block;
+}
+.f3-feature-list-menu-title {
+  margin: 4px 8px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fivethree-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.f3-feature-list-menu-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--fivethree-text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+.f3-feature-list-menu-item i {
+  width: 12px;
+  font-size: 10px;
+  visibility: hidden;
+}
+.f3-feature-list-menu-item.f3-on i {
+  visibility: visible;
+}
+.f3-feature-list-menu-item.f3-on {
+  font-weight: 600;
+}
+.f3-feature-list-menu-item:hover,
+.f3-feature-list-menu-item:focus-visible {
+  background: var(--fivethree-surface);
+  outline: none;
+}
+
+.f3-feature-list-temp {
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  padding: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--fivethree-muted);
+  background: var(--fivethree-accent-soft);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.f3-feature-list-temp + .f3-feature-list-cuts {
+  margin-left: 0;
+}
+.f3-feature-list-site + .f3-feature-list-temp {
+  margin-left: auto;
+}
+
+.f3-feature-list-temp.f3-temp-hot {
+  color: var(--fivethree-temp-hot-text);
+  background: var(--fivethree-temp-hot-bg);
+}
+.f3-feature-list-temp.f3-temp-cold {
+  color: var(--fivethree-temp-cold-text);
+  background: var(--fivethree-temp-cold-bg);
+}
+.f3-feature-list-cuts {
+  box-sizing: border-box;
+  width: 30px;
+  padding: 1px 0;
+  text-align: center;
+}
+.f3-feature-list-name-enzyme {
+  gap: 6px;
+}
+
+/* Hover and selection cover the whole row, eye button included */
+.f3-feature-list-row {
+  border-radius: var(--fivethree-radius);
+  transition: background 0.12s;
+}
+.f3-feature-list-row:hover,
+.f3-feature-list-row:focus-within {
+  background: var(--fivethree-surface);
+}
+.f3-feature-list-row:has(.f3-feature-list-item-selected) {
+  background: var(--fivethree-accent-soft);
+}
+.f3-feature-list-row .f3-feature-list-item:hover,
+.f3-feature-list-row .f3-feature-list-item-selected,
+.f3-feature-list-row .f3-feature-list-eye:hover,
+.f3-feature-list-row .f3-feature-list-eye:focus-visible {
+  background: transparent;
+}
+
+.f3-feature-list-cuts.f3-cuts-one {
+  font-weight: 700;
+  color: var(--fivethree-text);
+}
+
+.f3-feature-list-sort {
+  order: 3;
+}
+
+/* Order in the controls row: filter, sort, then search */
+.f3-feature-list-controls .f3-feature-list-filter {
+  order: 1;
+}
+.f3-feature-list-controls .f3-feature-list-sort {
+  order: 2;
+}
+.f3-feature-list-controls .f3-feature-list-search {
+  order: 3;
+}
+.f3-feature-list-menu {
+  right: auto;
+  left: 0;
+}
+
+.f3-feature-list-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 40px 16px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.f3-feature-list-empty strong {
+  font-weight: 600;
+  color: var(--fivethree-text);
+}
+
+/* Copy buttons: appear over the right end of a feature row on hover */
+.f3-feature-list-row {
+  position: relative;
+}
+.f3-feature-list-copy {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: none;
+  gap: 2px;
+  transform: translateY(-50%);
+}
+.f3-feature-list-row:hover .f3-feature-list-copy,
+.f3-feature-list-row:focus-within .f3-feature-list-copy {
+  display: flex;
+}
+.f3-feature-list-copy button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius);
+}
+.f3-feature-list-copy button:hover,
+.f3-feature-list-copy button:focus-visible {
+  color: var(--fivethree-text);
+  border-color: var(--fivethree-border-strong);
+}
+
+/* Copy button with a dropdown of what to copy */
+.f3-feature-list-copy-btn {
+  width: auto !important;
+  gap: 3px;
+  padding: 0 6px !important;
+}
+.f3-feature-list-copy-caret {
+  font-size: 8px;
+  transform: rotate(90deg);
+}
+.f3-feature-list-copy-menu {
+  position: fixed;
+  z-index: 30;
+  min-width: 190px;
+  margin-top: 0;
+  overflow: visible;
+}
+/* Bridge the horizontal gap between the copy button and the menu. */
+.f3-feature-list-copy-menu::before {
+  top: 0;
+  right: auto;
+  bottom: 0;
+  left: -8px;
+  width: 8px;
+  height: auto;
+}
+.f3-feature-list-copy-menu.f3-open {
+  display: block;
+}
+.f3-feature-list-copy-menu .f3-feature-list-menu-item {
+  padding-left: 10px;
+}
+
+/* The row whose copy menu is open stays highlighted, with its copy button showing */
+.f3-feature-list-row.f3-copy-active {
+  background: var(--fivethree-surface);
+}
+.f3-feature-list-row.f3-copy-active:has(.f3-feature-list-item-selected) {
+  background: var(--fivethree-accent-soft);
+}
+.f3-feature-list-row.f3-copy-active .f3-feature-list-copy {
+  display: flex;
+}
+.f3-feature-list-row.f3-copy-active .f3-feature-list-copy-btn {
+  color: var(--fivethree-text);
+  border-color: var(--fivethree-border-strong);
+}
+
+/* Features filter menu: All, then DNA / Protein classes with their colored types underneath */
+.f3-feature-list-filter .f3-feature-list-menu {
+  min-width: 232px;
+}
+.f3-feature-list-menu-item.f3-fm-all,
+.f3-feature-list-menu-item.f3-fm-class,
+.f3-feature-list-menu-item.f3-fm-sub {
+  gap: 8px;
+}
+.f3-fm-check {
+  flex: none;
+  width: 12px;
+  font-size: 10px;
+  visibility: hidden;
+}
+.f3-on > .f3-fm-check {
+  visibility: visible;
+}
+.f3-fm-glyph {
+  flex: none;
+  width: 14px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--fivethree-muted);
+}
+.f3-fm-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.f3-fm-count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--fivethree-muted);
+  text-align: center;
+  background: var(--fivethree-accent-soft);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.f3-fm-class {
+  margin-top: 6px;
+  font-weight: 600;
+  border-top: 1px solid var(--fivethree-border);
+  border-radius: 0 0 4px 4px;
+}
+.f3-fm-class .f3-fm-label,
+.f3-fm-all .f3-fm-label {
+  font-weight: 600;
+}
+.f3-fm-children {
+  margin: 0 0 0 15px;
+  padding-left: 8px;
+  border-left: 1px solid var(--fivethree-border-strong);
+}
+.f3-fm-sub {
+  font-size: 12px;
+  color: var(--fivethree-text);
+}
+.f3-fm-sub .f3-fm-label {
+  font-weight: 400;
+}
+.f3-fm-sub.f3-on .f3-fm-label {
+  font-weight: 600;
+}
+.f3-fm-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.f3-feature-list-menu-item .f3-fm-glyph {
+  width: 14px;
+  font-size: 12px;
+  visibility: visible;
+}
+
+/* Icons in the copy menu are always visible (the shared menu hides them until checked) */
+.f3-feature-list-copy-menu .f3-feature-list-menu-item i {
+  width: 14px;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+  text-align: center;
+  visibility: visible;
+}
+.f3-feature-list-copy-menu .f3-feature-list-menu-item {
+  gap: 10px;
+}
+.f3-feature-list-orf-settings {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 12;
+  display: none;
+  background: var(--fivethree-bg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 0 14px 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  border: 1px solid var(--fivethree-border, rgba(0, 0, 0, 0.12));
+  border-radius: 8px;
+}
+.f3-feature-list-orf-settings.f3-open {
+  display: grid;
+}
+.f3-orf-anchor {
+  position: relative;
+  height: 0;
+}
+.f3-feature-list-orf-settings label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.f3-feature-list-orf-settings input,
+.f3-feature-list-orf-settings select {
+  height: 26px;
+  font: inherit;
+  color: var(--fivethree-text);
+  background: var(--fivethree-surface);
+  border: 1px solid var(--fivethree-border, rgba(0, 0, 0, 0.18));
+  border-radius: 6px;
+}
+.f3-feature-list-orf-settings input {
+  width: 64px;
+  padding: 0 6px;
+}
+.f3-feature-list-orf-settings select {
+  max-width: 190px;
+}
+.f3-feature-list-orf-settings .f3-orf-check span {
+  line-height: 1.3;
+}
+.f3-feature-list-orf-settings .f3-orf-check input {
+  flex: none;
+  width: auto;
+  height: auto;
+}
+.f3-orf-gear[hidden] {
+  display: none;
+}
+.f3-orf-anchor .f3-feature-list-orf-settings {
+  top: 0;
+  right: 14px;
+  left: auto;
+  width: 252px;
+  margin: 0;
+}
+.f3-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Title row, then underlined tabs */
+.f3-feature-list-head {
+  gap: 8px;
+  padding: 12px 14px 6px;
+}
+.f3-feature-list-head h3 {
+  flex: none;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.f3-feature-list-head .f3-feature-list-count {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.f3-feature-list-head .f3-feature-list-count:not(:empty)::before {
+  content: '\00b7\00a0';
+}
+.f3-feature-list-tabs {
+  gap: 4px;
+  margin: 0 14px 10px;
+  padding: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--fivethree-border);
+  border-radius: 0;
+}
+.f3-feature-list-tabs [role='tab'] {
+  flex: none;
+  height: 32px;
+  padding: 0 8px;
+  margin-bottom: -1px;
+  font-size: 13px;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.f3-feature-list-tabs [role='tab'][aria-selected='true'] {
+  background: transparent;
+  border-bottom-color: var(--fivethree-text);
+  box-shadow: none;
+}
+
+/* Compact: the card is only a third of the viewer wide, so its chrome is tightened to fit
+   all four tabs and the search box. */
+.f3-compact .f3-feature-list-head {
+  padding: 10px 10px 6px;
+}
+.f3-compact .f3-feature-list-tabs,
+.f3-compact .f3-feature-list-controls {
+  margin-right: 10px;
+  margin-left: 10px;
+}
+.f3-compact .f3-feature-list-tabs [role='tab'] {
+  min-width: 0;
+  padding: 0 2px;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+.f3-compact .f3-feature-list-map {
+  font-size: 11px;
+}
+
+/* How many rows match, inside the search box */
+.f3-feature-list-matches {
+  flex: none;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fivethree-mark-text);
+  background: var(--fivethree-mark);
+  border-radius: 999px;
+}
+.f3-feature-list-matches[hidden] {
+  display: none;
+}
+
+/* ORF settings card */
+.f3-orf-anchor .f3-feature-list-orf-settings {
+  z-index: 2147483000;
+  width: 290px;
+  max-width: calc(100vw - 16px);
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: var(--fivethree-radius);
+  box-shadow: var(--fivethree-shadow);
+}
+.f3-orf-heading p {
+  margin: 0;
+}
+.f3-orf-sub {
+  margin-top: 2px !important;
+  color: var(--fivethree-muted);
+}
+.f3-feature-list-orf-settings .f3-orf-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.f3-orf-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.f3-orf-label b {
+  font-weight: 600;
+  font-size: 12px;
+}
+.f3-orf-label small {
+  color: var(--fivethree-muted);
+  font-size: 11.5px;
+}
+.f3-orf-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--fivethree-bg);
+  height: 28px;
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: var(--fivethree-radius-sm);
+}
+.f3-orf-stepper button {
+  width: 24px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--fivethree-text);
+  cursor: pointer;
+  background: var(--fivethree-surface);
+  border: 0;
+}
+.f3-orf-stepper button:hover {
+  background: var(--fivethree-border);
+}
+.f3-orf-field {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  padding: 0;
+  color: var(--fivethree-muted);
+}
+.f3-feature-list-orf-settings .f3-orf-field input {
+  width: 30px;
+  height: auto;
+  padding: 0;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: right;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.f3-orf-field input::-webkit-inner-spin-button,
+.f3-orf-field input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+.f3-feature-list-orf-settings select.f3-field-select {
+  height: 28px;
+  padding: 0 24px 0 8px;
+  font-size: 12px;
+  background: var(--fivethree-bg) var(--fivethree-chevron) no-repeat right 8px center / 10px 6px;
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: var(--fivethree-radius-sm);
+}
+.f3-feature-list-orf-settings select[hidden] {
+  display: none;
+}
+.f3-orf-segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--fivethree-surface);
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius-sm);
+}
+.f3-orf-segment button {
+  height: 22px;
+  padding: 0 7px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--fivethree-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.f3-orf-segment button:hover:not([aria-pressed='true']) {
+  color: var(--fivethree-text);
+}
+.f3-orf-segment button[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--fivethree-on-accent);
+  background: var(--fivethree-accent-strong);
+}
+.f3-feature-list-orf-settings .f3-orf-check {
+  position: relative;
+  padding-top: 10px;
+  cursor: pointer;
+  border-top: 1px solid var(--fivethree-border);
+}
+.f3-feature-list-orf-settings .f3-orf-check input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.f3-orf-switch {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  background: var(--fivethree-border-strong);
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+.f3-orf-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  content: '';
+  background: #fff;
+  border-radius: 50%;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.f3-orf-check input:checked ~ .f3-orf-switch {
+  background: var(--fivethree-accent-strong);
+}
+.f3-orf-check input:checked ~ .f3-orf-switch::after {
+  background: var(--fivethree-on-accent);
+  transform: translateX(12px);
+}
+.f3-orf-check input:focus-visible ~ .f3-orf-switch {
+  outline: 2px solid var(--fivethree-accent);
+  outline-offset: 2px;
+}

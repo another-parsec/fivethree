@@ -1,0 +1,159 @@
+/* Layout shell. Every rule is scoped under .f3 / .f3-*, with no global resets. */
+.f3,
+.f3 *,
+.f3 *::before,
+.f3 *::after {
+  box-sizing: border-box;
+}
+
+.f3 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  font: 13px/1.4 var(--fivethree-font);
+  color: var(--fivethree-text);
+  background: var(--fivethree-canvas, var(--fivethree-bg));
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius);
+  outline: none;
+  -webkit-font-smoothing: antialiased;
+}
+/* Scrolling inside the viewer never chains on to the page once a scroller hits its end. */
+/* Only on real scrollers: overflow:hidden boxes are scroll containers too, and containing on
+   them would stop the wheel from reaching the list behind them. */
+.f3-popover,
+.f3-panel,
+.f3-sec[data-sec='types'] .f3-sec-body,
+.f3-help-card,
+.f3-seqbox-body,
+.f3-feature-list-body,
+.f3-feature-list-menu,
+.f3-seq,
+.f3-lin {
+  overscroll-behavior: contain;
+}
+.f3:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.f3-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.f3-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.f3-views {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.f3-statusbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 12px;
+  min-height: 26px;
+  font-size: 12px;
+  color: var(--fivethree-muted);
+  background: var(--fivethree-canvas, var(--fivethree-bg));
+  border-top: 1px solid var(--fivethree-border);
+}
+.f3-statusbar b {
+  color: var(--fivethree-text);
+  font-weight: 600;
+}
+
+/* Numbers and measurements (bp, aa, Da, positions, counts) are set in the monospace. */
+.f3-num,
+.f3-record-meta,
+.f3-statusbar b,
+.f3-facts dd,
+.f3-counts b,
+.f3-search-count {
+  font-family: var(--fivethree-mono);
+  font-style: normal;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+.f3-num {
+  font-size: 0.92em;
+}
+.f3-statusbar i {
+  margin-right: 4px;
+}
+/* Auto-annotated magic wand — same purple everywhere it appears. */
+.f3-auto-wand,
+.f3-feature-list-auto {
+  color: var(--fivethree-auto-text);
+}
+
+.f3-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--fivethree-warn-text);
+  background: var(--fivethree-warn-bg);
+  border-bottom: 1px solid var(--fivethree-border);
+}
+.f3-banner span {
+  flex: 1;
+}
+
+/* Drag-and-drop target */
+.f3-dragover::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: 40;
+  border: 2px dashed var(--fivethree-accent);
+  border-radius: 6px;
+  background: var(--fivethree-accent-soft);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f3 *,
+  .f3 *::before,
+  .f3 *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* `ui` option / set_ui(): a control switched off is hidden, not removed. */
+.f3-ui-off-record-info .f3-ui-record-info,
+.f3-ui-off-view-switcher .f3-ui-view-switcher,
+.f3-ui-off-search .f3-ui-search,
+.f3-ui-off-search .f3-search,
+.f3-ui-off-download .f3-ui-download,
+.f3-ui-off-panel-button .f3-ui-panel-button,
+.f3-ui-off-help .f3-ui-help,
+.f3-ui-off-settings .f3-ui-settings,
+.f3-ui-off-feature-list-button .f3-ui-feature-list-button,
+.f3-ui-off-status-bar .f3-ui-status-bar,
+.f3-ui-off-zoom .f3-ui-zoom,
+.f3-ui-off-rotation .f3-ui-rotation,
+.f3-ui-off-strands .f3-ui-strands,
+.f3-zoom-disabled .f3-ui-zoom,
+.f3-rotation-disabled .f3-ui-rotation,
+.f3-ui-no-toolbar .f3-toolbar,
+.f3-ui-off-toolbar .f3-toolbar,
+.f3-ui-off-feature-tips .f3-feature-tip,
+.f3-ui-off-site-tips .f3-site-tip,
+.f3-ui-off-record-tip .f3-record-tip {
+  display: none !important;
+}

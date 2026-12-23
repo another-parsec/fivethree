@@ -1,0 +1,85 @@
+{
+  "name": "fivethree",
+  "version": "0.1.0",
+  "description": "Embeddable DNA sequence viewer as a single-file <fivethree-view> web component: linear, sequence and circular views. No dependencies.",
+  "type": "module",
+  "main": "dist/fivethree.cjs",
+  "module": "dist/fivethree.esm.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    "./core": {
+      "types": "./types/core.d.ts",
+      "import": "./dist/fivethree.core.esm.js",
+      "require": "./dist/fivethree.core.cjs",
+      "default": "./dist/fivethree.core.esm.js"
+    },
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/fivethree.esm.js",
+      "require": "./dist/fivethree.cjs",
+      "default": "./dist/fivethree.esm.js"
+    },
+    "./style": "./dist/fivethree.css",
+    "./dist/*": "./dist/*"
+  },
+  "style": "dist/fivethree.css",
+  "unpkg": "dist/fivethree.min.js",
+  "jsdelivr": "dist/fivethree.min.js",
+  "sideEffects": [
+    "./dist/fivethree.js",
+    "./dist/fivethree.esm.js",
+    "./dist/fivethree.min.js",
+    "./dist/fivethree.cjs"
+  ],
+  "files": [
+    "dist",
+    "types",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js --watch",
+    "prepublishOnly": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src test scripts && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/another-parsec/fivethree.git"
+  },
+  "homepage": "https://github.com/another-parsec/fivethree#readme",
+  "bugs": {
+    "url": "https://github.com/another-parsec/fivethree/issues"
+  },
+  "author": "Ernst Schmid",
+  "license": "MIT",
+  "keywords": [
+    "dna",
+    "plasmid",
+    "sequence-viewer",
+    "plasmid-viewer",
+    "bioinformatics",
+    "genbank",
+    "fasta",
+    "snapgene",
+    "restriction-enzymes",
+    "web-component"
+  ],
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@fortawesome/fontawesome-free": "^6.5.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.13.0",
+    "jsdom": "^27.0.1",
+    "prettier": "^3.9.10",
+    "vitest": "^3.2.7"
+  }
+}

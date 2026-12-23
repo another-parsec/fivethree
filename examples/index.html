@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fivethree</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../docs/icon-light.svg"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../docs/icon-dark.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <script src="../dist/fivethree.js"></script>
+    <script src="samples.js"></script>
+    <style>
+      :root {
+        --bg: #f6f7f7;
+        --panel: #fff;
+        --text: #171c1f;
+        --muted: #66737a;
+        --line: #e3e8ea;
+      }
+      body.dark {
+        --bg: #101416;
+        --panel: #181e21;
+        --text: #e7ecee;
+        --muted: #8a9aa2;
+        --line: #283136;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        font:
+          14px/1.5 Inter,
+          system-ui,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        align-items: center;
+        padding: 10px 16px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+      }
+      .brand img {
+        display: block;
+        height: 24px;
+      }
+      .brand .logo-dark {
+        display: none;
+      }
+      body.dark .brand .logo-light {
+        display: none;
+      }
+      body.dark .brand .logo-dark {
+        display: block;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        align-items: center;
+      }
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      select {
+        height: 28px;
+        padding: 0 8px;
+        font: inherit;
+        font-size: 13px;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      #note {
+        margin-left: auto;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        padding: 12px 16px 16px;
+      }
+      #viewer {
+        width: 100%;
+        height: 100%;
+      }
+      .build-hint {
+        max-width: 520px;
+        margin: 48px auto;
+        padding: 16px 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .build-hint code {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand">
+        <img class="logo-light" src="../docs/logo-light.svg" alt="fivethree" />
+        <img class="logo-dark" src="../docs/logo-dark.svg" alt="fivethree" />
+      </span>
+      <div class="controls">
+        <label>
+          Plasmid
+          <select id="sample"></select>
+        </label>
+        <label>
+          Theme
+          <select id="theme">
+            <option value="auto">Auto</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </div>
+      <span id="note"></span>
+    </header>
+
+    <main id="stage">
+      <fivethree-view id="viewer" view="circular"></fivethree-view>
+    </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const samples = window.FIVETHREE_SAMPLES;
+        const viewer = document.getElementById('viewer');
+        if (!samples || !customElements.get('fivethree-view')) {
+          document.getElementById('stage').innerHTML =
+            '<div class="build-hint">Build the library first: <code>npm install && npm run build</code>, then reload this page.</div>';
+          return;
+        }
+
+        const sampleSelect = document.getElementById('sample');
+        const themeSelect = document.getElementById('theme');
+        const note = document.getElementById('note');
+
+        for (const name of Object.keys(samples)) {
+          const option = document.createElement('option');
+          option.value = name;
+          option.textContent = name;
+          sampleSelect.append(option);
+        }
+
+        function openSample(name) {
+          const entry = samples[name];
+          if (!entry) return;
+          sampleSelect.value = name;
+          note.textContent = entry.note || '';
+          viewer.load(entry.text, { file_name: entry.file });
+        }
+
+        function applyTheme(mode) {
+          viewer.set_theme(mode);
+          const dark =
+            mode === 'dark' ||
+            (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.body.classList.toggle('dark', dark);
+        }
+
+        sampleSelect.addEventListener('change', () => openSample(sampleSelect.value));
+        themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+
+        applyTheme('auto');
+        openSample('pEGFP-N1');
+      });
+    </script>
+  </body>
+</html>

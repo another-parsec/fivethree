@@ -1,0 +1,1130 @@
+/* ---------- Shared ---------- */
+.f3-seq,
+.f3-lin,
+.f3-circ {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Sequence view ---------- */
+.f3-seq {
+  overflow-y: auto;
+  overflow-x: hidden;
+  cursor: text;
+}
+.f3-seq-content {
+  position: relative;
+  width: 100%;
+}
+.f3-seq-probe,
+.f3-bases {
+  font: 14px/22px var(--fivethree-mono);
+  white-space: pre;
+}
+.f3-seq-probe {
+  position: absolute;
+  visibility: hidden;
+}
+.f3-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  contain: layout style;
+}
+/* The start of a circular sequence repeated after its last base: quieter, with a loop icon on the seam */
+.f3-bases-loop,
+.f3-loop {
+  pointer-events: none;
+}
+.f3-bases-loop {
+  opacity: 0.45;
+}
+.f3-loop {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  border-left: 1px dashed var(--fivethree-muted);
+}
+.f3-loop i {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  padding: 2px 5px;
+  font: 600 9px/1 var(--fivethree-mono);
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fivethree-muted);
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-muted);
+  border-radius: 8px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.f3-gutter {
+  color: var(--fivethree-muted);
+  opacity: 0.8;
+}
+.f3-gutter {
+  position: absolute;
+  left: 0;
+  height: 22px;
+  font: 11px/22px var(--fivethree-mono);
+  color: var(--fivethree-muted);
+  text-align: right;
+}
+.f3-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+}
+.f3-bases {
+  position: absolute;
+  left: 0;
+}
+.f3-bases i {
+  font-style: normal;
+  font-weight: 400;
+}
+.f3-bases .f3-n-A {
+  color: var(--fivethree-nt-a);
+}
+.f3-bases .f3-n-T {
+  color: var(--fivethree-nt-t);
+}
+.f3-bases .f3-n-G {
+  color: var(--fivethree-nt-g);
+}
+.f3-bases .f3-n-C {
+  color: var(--fivethree-nt-c);
+}
+.f3-hl {
+  position: absolute;
+}
+.f3-hl-sel {
+  background: var(--fivethree-sel);
+}
+.f3-hl-hit {
+  background: var(--fivethree-hit);
+}
+.f3-hl-hit-current {
+  background: var(--fivethree-hit-current);
+}
+.f3-sel-edge {
+  position: absolute;
+  z-index: 2;
+  width: 3px;
+  margin-left: -1.5px;
+  pointer-events: none;
+  background: var(--fivethree-sel-edge);
+}
+/* A downward triangle on top of each end, so a selection reads as one at a glance. */
+.f3-sel-edge::before {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 12px;
+  height: 8px;
+  content: '';
+  background: var(--fivethree-sel-edge);
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.f3-caret {
+  position: absolute;
+  z-index: 3;
+  width: 3px;
+  margin-left: -1.5px;
+  pointer-events: none;
+  background: var(--fivethree-sel-edge);
+  animation: f3-blink 1.1s steps(2, start) infinite;
+}
+@keyframes f3-blink {
+  to {
+    visibility: hidden;
+  }
+}
+.f3-aa {
+  position: absolute;
+  height: 16px;
+  font: 400 11px/16px var(--fivethree-mono);
+  color: var(--fivethree-muted);
+  text-align: center;
+  /* Each codon is a chevron spanning its three bases: parallel point and notch, 4px deep */
+  background: var(--fivethree-accent-soft);
+}
+/* In the Sequence view the chevron carries its own letter, above the hover highlight */
+.f3-aa-codon {
+  z-index: 4;
+}
+.f3-aa-alt {
+  background: color-mix(in srgb, var(--fivethree-accent-soft) 55%, transparent);
+}
+.f3-aa-fwd {
+  clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 0 100%, 4px 50%);
+}
+.f3-aa-rev {
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 50%, 100% 100%, 4px 100%, 0 50%);
+}
+/* Amino acids are colored by class; stops are red and the start Met green.
+   The sequence box uses the deeper `-ink` tones for legible text contrast on its surface. */
+.f3-aa-polar,
+.f3-seqbox-body .f3-aa-polar {
+  color: var(--fivethree-aa-polar-ink);
+}
+.f3-aa-acidic,
+.f3-seqbox-body .f3-aa-acidic {
+  color: var(--fivethree-aa-acidic-ink);
+}
+.f3-aa-hydro,
+.f3-seqbox-body .f3-aa-hydro {
+  color: var(--fivethree-aa-hydro-ink);
+}
+.f3-aa-cys,
+.f3-seqbox-body .f3-aa-cys {
+  color: var(--fivethree-aa-cys-ink);
+}
+.f3-aa-basic,
+.f3-seqbox-body .f3-aa-basic {
+  color: var(--fivethree-aa-basic-ink);
+}
+.f3-aa-stop,
+.f3-seqbox-body .f3-aa-stop {
+  font-weight: 600;
+  color: var(--fivethree-stop);
+}
+.f3-aa-start,
+.f3-seqbox-body .f3-aa-start {
+  font-weight: 600;
+  color: var(--fivethree-start);
+}
+/* In the sequence view the class color fills the arrow and the letter is black */
+.f3-aa.f3-aa-polar {
+  background: var(--fivethree-aa-polar);
+}
+.f3-aa.f3-aa-acidic {
+  background: var(--fivethree-aa-acidic);
+}
+.f3-aa.f3-aa-hydro {
+  background: var(--fivethree-aa-hydro);
+}
+.f3-aa.f3-aa-cys {
+  background: var(--fivethree-aa-cys);
+}
+.f3-aa.f3-aa-basic {
+  background: var(--fivethree-aa-basic);
+}
+.f3-aa.f3-aa-stop {
+  background: var(--fivethree-stop);
+}
+.f3-aa.f3-aa-start {
+  background: var(--fivethree-start);
+}
+.f3-aa,
+.f3-aa.f3-aa-polar,
+.f3-aa.f3-aa-acidic,
+.f3-aa.f3-aa-hydro,
+.f3-aa.f3-aa-cys,
+.f3-aa.f3-aa-basic,
+.f3-aa.f3-aa-stop,
+.f3-aa.f3-aa-start {
+  color: #000;
+}
+.f3-site {
+  position: absolute;
+  z-index: 2;
+  width: 9px;
+  margin-left: -4px;
+  cursor: pointer;
+}
+/* The cut: a 2px line from the label down through the sequence. */
+.f3-site::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  content: '';
+  border-left: 2px solid var(--fivethree-cut);
+}
+.f3-site span {
+  position: absolute;
+  top: -1px;
+  left: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+  color: var(--fivethree-cut);
+  white-space: nowrap;
+}
+/* Where a protease cuts: a line through the translation, and a notch with a wedge on the site's bar */
+.f3-pcut {
+  position: absolute;
+  z-index: 2;
+  width: 8px;
+  margin-left: -4px;
+  cursor: pointer;
+}
+.f3-pcut::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  content: '';
+  background: var(--fivethree-protease-cut);
+  box-shadow: 0 0 0 2px var(--fivethree-protease-halo);
+}
+.f3-pcut-notch {
+  z-index: 3;
+}
+.f3-pcut-notch::before {
+  border-left-style: solid;
+}
+.f3-pcut-notch::after {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 8px;
+  height: 6px;
+  content: '';
+  background: var(--fivethree-protease-cut);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(1px 0 0 var(--fivethree-protease-halo))
+    drop-shadow(-1px 0 0 var(--fivethree-protease-halo))
+    drop-shadow(0 -1px 0 var(--fivethree-protease-halo));
+}
+.f3-aa-letter {
+  position: absolute;
+  z-index: 4;
+  height: 16px;
+  font: 400 11px/16px var(--fivethree-mono);
+  color: #000;
+  text-align: center;
+  pointer-events: none;
+}
+.f3-aa-index {
+  position: absolute;
+  z-index: 5;
+  margin-top: 0;
+  font: 400 8px/5px var(--fivethree-mono);
+  color: currentColor;
+  opacity: 0.7;
+  text-align: center;
+  pointer-events: none;
+}
+.f3-bar > span {
+  position: relative;
+  z-index: 4;
+  pointer-events: none;
+}
+.f3-pcut.f3-selected::before {
+  left: 1px;
+  width: 3px;
+}
+/* The other strand's part of a staggered cut: across, then down */
+.f3-cut-step,
+.f3-cut-low {
+  position: absolute;
+  height: 2px;
+  background: var(--fivethree-cut);
+}
+.f3-cut-low {
+  width: 2px;
+}
+.f3-site-folded .f3-cut-step,
+.f3-site-folded .f3-cut-low {
+  opacity: 0.7;
+}
+/* Sites too crowded for a name: a thinner line, and one "+N" label over them */
+.f3-site-folded::before {
+  border-left-width: 1px;
+  opacity: 0.7;
+}
+.f3-site-more {
+  position: absolute;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 12px;
+  color: var(--fivethree-muted);
+  white-space: nowrap;
+}
+.f3-site:hover span {
+  text-decoration: underline;
+}
+/* While an enzyme name is hovered, everything but its own sites fades (see ui/enzymeFocus.js) */
+.f3-enz-focus
+  :is(
+    .f3-feat,
+    .f3-bar,
+    .f3-site,
+    .f3-site-hit,
+    .f3-site-more,
+    .f3-more-hit,
+    .f3-label-hit,
+    .f3-svg-leader
+  ) {
+  opacity: 0.2 !important;
+  transition: opacity 0.12s;
+}
+/* The bases an enzyme recognizes, shown while hovering its label. */
+.f3-hl-recog {
+  pointer-events: none;
+  background: color-mix(in srgb, var(--fivethree-site) 18%, transparent);
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+.f3-hl-recog.f3-on {
+  opacity: 1;
+}
+/* Position of the hovered nucleotide */
+.f3-base-tip {
+  position: absolute;
+  z-index: 6;
+  padding: 0 6px;
+  font: 500 10.5px/17px var(--fivethree-mono);
+  color: #f3f3f3;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--fivethree-inverse);
+  border-radius: 4px;
+  transform: translateX(-50%);
+}
+.f3-base-tip::after {
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  content: '';
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.f3-bar {
+  position: absolute;
+  height: 14px;
+  padding: 0 6px;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 14px;
+  color: #fff;
+  white-space: nowrap;
+  background: var(--fivethree-bar-color);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.f3-bar-light:not(.f3-primer) {
+  box-shadow: inset 0 0 0 1px var(--fivethree-border-strong);
+}
+.f3-bar:hover {
+  filter: brightness(1.08);
+}
+.f3-bar-fwd {
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%);
+}
+.f3-bar-rev {
+  clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%);
+}
+/* A primer is a line with a sleek arrowhead at its 3' end, and its name and Tm above or below the line */
+.f3-primer {
+  box-sizing: border-box;
+  overflow: visible;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 11px;
+  letter-spacing: 0.02em;
+  color: var(--fivethree-text);
+  background: transparent;
+  border-bottom: 2px solid var(--fivethree-bar-color);
+  border-radius: 2px;
+  clip-path: none;
+}
+.f3-primer:hover {
+  filter: none;
+}
+.f3-primer > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 10px 0 0;
+}
+.f3-primer-fwd {
+  text-align: right; /* the name ends at the arrowhead on the right */
+}
+.f3-primer-rev {
+  text-align: left;
+}
+.f3-primer-rev > span {
+  padding: 0 0 0 10px;
+}
+/* Under the sequence the line is the top edge. */
+.f3-primer-under {
+  border-top: 2px solid var(--fivethree-bar-color);
+  border-bottom: 0;
+}
+/* Half-arrowhead (harpoon) at the 3' end: the tip sits on the primer line, the barb on the side away from the sequence, so it reads like ______> lying on its strand */
+.f3-primer-head.f3-primer-fwd::after,
+.f3-primer-head.f3-primer-rev::after {
+  position: absolute;
+  width: 9px;
+  height: 7px;
+  content: '';
+  background: var(--fivethree-bar-color);
+}
+.f3-primer-head.f3-primer-over::after {
+  bottom: -2px;
+}
+.f3-primer-head.f3-primer-under::after {
+  top: -2px;
+}
+.f3-primer-head.f3-primer-over.f3-primer-fwd::after {
+  right: 0;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.f3-primer-head.f3-primer-over.f3-primer-rev::after {
+  left: 0;
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+}
+.f3-primer-head.f3-primer-under.f3-primer-fwd::after {
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.f3-primer-head.f3-primer-under.f3-primer-rev::after {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.f3-bar.f3-primer.f3-selected {
+  background: var(--fivethree-sel);
+  box-shadow: none;
+}
+.f3-bar.f3-orf {
+  isolation: isolate;
+  color: var(--fivethree-f-orf-ink);
+  background: color-mix(in srgb, var(--fivethree-bar-color) 75%, var(--fivethree-bg));
+}
+.f3-bar.f3-orf:hover {
+  filter: none;
+  background: var(--fivethree-bar-color);
+}
+.f3-bar.f3-orf::before {
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+  background: color-mix(in srgb, var(--fivethree-bar-color) 14%, var(--fivethree-bg));
+  border-radius: 2px;
+}
+.f3-bar-fwd.f3-orf::before {
+  right: 1.3px;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 0 100%);
+}
+.f3-bar-rev.f3-orf::before {
+  left: 1.3px;
+  clip-path: polygon(5px 0, 100% 0, 100% 100%, 5px 100%, 0 50%);
+}
+/* The outline follows the arrow shape: the bar is filled with the outline color and an inset copy
+   of the shape in the bar color sits on top (an inset box-shadow would be cut off at the tip). */
+.f3-bar.f3-selected:not(.f3-primer) {
+  isolation: isolate;
+  background: var(--fivethree-text);
+  box-shadow: none;
+}
+.f3-bar.f3-selected:not(.f3-primer)::before {
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  content: '';
+  background: var(--fivethree-bar-color);
+}
+.f3-bar.f3-orf.f3-selected::before {
+  background: color-mix(in srgb, var(--fivethree-bar-color) 18%, var(--fivethree-bg));
+}
+.f3-bar-fwd.f3-selected:not(.f3-primer)::before {
+  right: 2.6px;
+  clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 0 100%);
+}
+.f3-bar-rev.f3-selected:not(.f3-primer)::before {
+  left: 2.6px;
+  clip-path: polygon(4px 0, 100% 0, 100% 100%, 4px 100%, 0 50%);
+}
+
+/* ---------- Linear view ---------- */
+.f3-lin {
+  overflow: auto;
+  cursor: text;
+}
+.f3-lin-content {
+  position: relative;
+}
+.f3-lin-stage {
+  position: sticky;
+  left: 0;
+  overflow: hidden;
+}
+.f3-lin-ruler {
+  position: sticky;
+  top: 50px; /* RULER_PIN_TOP in linearView.js: clear of the feature-list toggle button */
+  left: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+.f3-lin-ruler svg {
+  display: block;
+  overflow: visible;
+}
+/*
+ * Infinite mode: while the seam between two copies of the track is in view, each copy is its own
+ * SVG as wide as the view, stacked on the others. Their empty parts must not catch the pointer.
+ */
+.f3-lin-infinite .f3-lin-stage > svg,
+.f3-lin-infinite .f3-lin-ruler > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.f3-lin-infinite .f3-lin-stage [data-fid],
+.f3-lin-infinite .f3-lin-stage [data-aid],
+.f3-lin-infinite .f3-lin-stage [data-site],
+.f3-lin-infinite .f3-lin-stage [data-more] {
+  pointer-events: auto;
+}
+/* Once pinned: a solid header, with a strip above it reaching up to the top of the view. */
+.f3-lin-ruler.f3-pinned {
+  pointer-events: auto;
+  background: var(--fivethree-bg);
+}
+.f3-lin-ruler.f3-pinned::before {
+  position: absolute;
+  top: -50px;
+  right: 0;
+  left: 0;
+  height: 50px;
+  content: '';
+  background: var(--fivethree-bg);
+}
+.f3-lin-note {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 320px;
+  margin: 0;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--fivethree-text);
+  text-align: left;
+  cursor: pointer;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: 999px;
+  transform: translate(-50%, -100%);
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+.f3-lin-note:hover,
+.f3-lin-note:focus-visible {
+  background: color-mix(in srgb, var(--fivethree-text) 12%, var(--fivethree-bg));
+  border-color: var(--fivethree-text);
+}
+.f3-lin-note:active {
+  background: color-mix(in srgb, var(--fivethree-text) 20%, var(--fivethree-bg));
+}
+
+/* ---------- Circular view ---------- */
+.f3-circ {
+  overflow: hidden;
+  cursor: crosshair;
+}
+.f3-circ .f3-svg {
+  display: block;
+}
+/* Temporary highlight when a feature is double-clicked in the side panel */
+.f3-circ .f3-feat.f3-highlight {
+  animation: f3-feature-pulse 0.55s ease-in-out 2;
+}
+.f3-circ .f3-feat.f3-highlight:not(.f3-primer) .f3-svg-arc {
+  stroke: var(--fivethree-sel-edge);
+  stroke-opacity: 1;
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.f3-circ .f3-label-hit.f3-highlight .f3-svg-label {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.f3-circ .f3-svg-leader.f3-highlight {
+  opacity: 1 !important;
+  stroke-width: 2;
+}
+@keyframes f3-feature-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: drop-shadow(0 0 6px var(--fivethree-sel-edge)) brightness(1.18);
+  }
+}
+
+/* Sequence text: never let a font turn letter pairs into ligatures */
+.f3-bases,
+.f3-aa {
+  font-variant-ligatures: none;
+}
+
+/* Hover feedback: a background on the hovered base (or on the three bases of a codon) */
+.f3-hover-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.f3-hover-cell {
+  position: absolute;
+  background: color-mix(in srgb, var(--fivethree-accent) 26%, transparent);
+}
+.f3-base-tip i {
+  font-style: normal;
+}
+.f3-base-tip span {
+  margin-left: 2px;
+  opacity: 0.8;
+}
+.f3-base-tip .f3-n-A {
+  color: #6cc4b6;
+  fill: none;
+}
+.f3-base-tip .f3-n-C {
+  color: #93a6e6;
+  fill: none;
+}
+.f3-base-tip .f3-n-G {
+  color: #b99ae0;
+  fill: none;
+}
+.f3-base-tip .f3-n-T {
+  color: #f2f5f4;
+  fill: none;
+}
+
+/* Zoom controls floating inside the Linear view */
+.f3-zoom {
+  position: absolute;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 3px;
+  background: color-mix(in srgb, var(--fivethree-bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.f3-zoom .f3-btn.f3-active {
+  color: var(--fivethree-accent-strong);
+  background: var(--fivethree-accent-soft);
+}
+/* Like the download and feature-list buttons, only there while the pointer is over the map. */
+.f3-main:hover .f3-zoom,
+.f3-zoom:hover,
+.f3-zoom:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Download and Features: frosted floating controls matching zoom/rotate */
+.f3-float-btn {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  padding: 3px;
+  background: color-mix(in srgb, var(--fivethree-bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--fivethree-border);
+  border-radius: var(--fivethree-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.f3-main:hover .f3-float-btn,
+.f3-float-btn:hover,
+.f3-float-btn:focus-within,
+.f3-float-btn.f3-float-show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Rotation controls floating in the lower right of the Circular view */
+.f3-rotate-value {
+  min-width: 38px;
+  padding-right: 4px;
+  font: 12px var(--fivethree-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fivethree-muted);
+  text-align: right;
+}
+
+/* The complementary strand under the sequence: the same bases, a little quieter */
+.f3-bases-comp {
+  opacity: 0.72;
+}
+.f3-bases-comp.f3-bases-loop {
+  opacity: 0.3;
+}
+
+/* Strand controls floating inside the Sequence view */
+.f3-strands {
+  right: 14px;
+  bottom: 14px;
+}
+
+/* Hover tip for a feature: name and kind, then the facts that matter for it */
+.f3-feature-tip {
+  position: absolute;
+  z-index: 8;
+  max-width: 260px;
+  padding: 5px 9px 6px;
+  font: 11.5px/1.35 var(--fivethree-font);
+  color: #f3f3f3;
+  pointer-events: none;
+  background: var(--fivethree-inverse);
+  border-radius: 5px;
+}
+.f3-ftip-head {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.f3-ftip-head b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-ftip-head span,
+.f3-ftip-facts {
+  color: #b3b3b3;
+}
+.f3-ftip-head span {
+  flex: none;
+  font-size: 10.5px;
+}
+.f3-ftip-detail {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.f3-ftip-detail span {
+  color: #b3b3b3;
+  font-size: 10.5px;
+}
+.f3-ftip-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  align-self: center;
+}
+
+/* Download button floating in the lower left of the map */
+.f3-download {
+  right: auto;
+  bottom: 14px;
+  left: 14px;
+}
+
+/* The part of a name that a search matched */
+.f3-mark {
+  padding: 0;
+  color: var(--fivethree-mark-text);
+  background: var(--fivethree-mark);
+}
+
+/* Hover dropdown for the plasmid's name: its key facts */
+.f3-record-name {
+  cursor: default;
+}
+/* Circular view: the enzymes behind a folded "EcoRI +7" label, listed on hover */
+.f3-circ-flyout {
+  position: absolute;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  max-height: calc(100% - 8px);
+  padding: 3px;
+  overflow-y: auto;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: var(--fivethree-radius);
+  box-shadow: var(--fivethree-shadow);
+}
+.f3-circ-flyout-row {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 2px 8px;
+  font: 500 11px/1.4 var(--fivethree-font);
+  color: var(--fivethree-cut);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+.f3-circ-flyout-row span {
+  font-weight: 400;
+  color: var(--fivethree-muted);
+}
+.f3-circ-flyout-row:hover {
+  background: var(--fivethree-surface);
+}
+
+.f3-tooltip {
+  position: absolute;
+  z-index: 70;
+  max-width: 260px;
+  padding: 4px 8px;
+  font: 500 11.5px/1.35 var(--fivethree-font);
+  color: #f3f3f3;
+  pointer-events: none;
+  background: var(--fivethree-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.f3-record-tip {
+  position: absolute;
+  z-index: 60;
+  width: 280px;
+  max-width: calc(100% - 8px);
+  padding: 10px 12px;
+  font: 12px/1.4 var(--fivethree-font);
+  color: var(--fivethree-text);
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: 6px;
+  box-shadow: var(--fivethree-shadow);
+}
+.f3-rtip-head b {
+  font-family: var(--fivethree-mono);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+.f3-rtip-note {
+  margin: 3px 0 0;
+  color: var(--fivethree-muted);
+}
+.f3-rtip-facts {
+  margin-top: 6px;
+  font-family: var(--fivethree-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.f3-rtip-list {
+  display: grid;
+  gap: 3px;
+  padding: 7px 0 0;
+  margin: 8px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--fivethree-border);
+}
+.f3-rtip-list li {
+  display: grid;
+  grid-template-columns: 8px 84px 1fr;
+  gap: 7px;
+  align-items: start;
+}
+.f3-rtip-list li span {
+  color: var(--fivethree-muted);
+}
+.f3-rtip-list li b {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+/* The swatch sits by the first line of a row that wraps */
+.f3-rtip-list .f3-ftip-dot {
+  align-self: start;
+  margin-top: 4px;
+}
+
+/* Selection summary above the linear track: range and length */
+.f3-lin-seltag {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  height: 22px;
+  pointer-events: none;
+}
+.f3-lin-seltag-pill {
+  position: sticky;
+  right: 6px;
+  left: 6px;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  font-size: 11px;
+  color: var(--fivethree-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--fivethree-bg);
+  border: 1px solid var(--fivethree-border-strong);
+  border-radius: var(--fivethree-radius);
+  font-variant-numeric: tabular-nums;
+}
+.f3-lin-seltag b {
+  font-weight: 600;
+  color: var(--fivethree-text);
+}
+.f3-lin-seltag-range {
+  color: var(--fivethree-text);
+}
+.f3-lin-seltag i {
+  width: 1px;
+  height: 10px;
+  background: var(--fivethree-border-strong);
+}
+.f3-ftip-seq {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  margin-top: 6px;
+  font-size: 11px;
+}
+.f3-ftip-seq span {
+  flex: none;
+  color: #b3b3b3;
+}
+.f3-ftip-seq code {
+  font-family: var(--fivethree-mono, monospace);
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+.f3-feature-tip .f3-ftip-seq .f3-n-A {
+  color: #6cc4b6;
+}
+.f3-feature-tip .f3-ftip-seq .f3-n-C {
+  color: #93a6e6;
+}
+.f3-feature-tip .f3-ftip-seq .f3-n-G {
+  color: #b99ae0;
+}
+.f3-feature-tip .f3-ftip-seq .f3-n-T {
+  color: #f2f5f4;
+}
+.f3-site-tip {
+  max-width: 320px;
+}
+.f3-stip-svg {
+  display: block;
+  margin: 5px 0 3px;
+}
+.f3-stip-recog {
+  fill: rgba(255, 255, 255, 0.09);
+}
+.f3-stip-end {
+  font: 9.5px/1 var(--fivethree-font);
+  fill: #9ca3af;
+}
+.f3-stip-base {
+  font: 600 11px/1 var(--fivethree-mono, monospace);
+  text-anchor: middle;
+  fill: #f2f5f4;
+}
+.f3-stip-base.f3-n-A {
+  fill: #6cc4b6;
+}
+.f3-stip-base.f3-n-C {
+  fill: #93a6e6;
+}
+.f3-stip-base.f3-n-G {
+  fill: #b99ae0;
+}
+.f3-stip-base.f3-n-T {
+  fill: #f2f5f4;
+}
+.f3-stip-cut {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Annotation marks of a row: the layer lets clicks through to the bases except on the marks. */
+.f3-seq-layers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.f3-seq-layers .f3-layer-item {
+  pointer-events: auto;
+}
+.f3-seq-tracks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.f3-seq-tracks .f3-track-hit {
+  pointer-events: auto;
+}
+.f3-track-hover {
+  background: var(--fivethree-accent, #3b82f6);
+  opacity: 0.16;
+}
+/* Visual grouping for wrapped Sequence rows when data tracks are shown. */
+.f3-row-rail {
+  position: absolute;
+  width: 4px;
+  border-left: 2px solid var(--fivethree-border-strong);
+  border-top: 1.5px solid var(--fivethree-border-strong);
+  border-bottom: 1.5px solid var(--fivethree-border-strong);
+  border-radius: 2px 0 0 2px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.f3-row-sep {
+  position: absolute;
+  right: 16px;
+  height: 1px;
+  background: var(--fivethree-border);
+  pointer-events: none;
+}
