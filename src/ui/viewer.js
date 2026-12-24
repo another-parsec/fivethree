@@ -418,11 +418,22 @@ export class Viewer {
         if (view?.zoom_at) view.zoom_at(zoom / view.zoom());
       },
       frame_feature: (id) => {
+        const feature =
+          feature_by_id(this.store.state.features, id) ?? find_feature(this.store.state, id);
+        if (!feature) return;
+        if (this.store.state.selection?.feature_id !== id) selection.select_feature(id);
+        if (
+          this.store.state.view === 'circular' &&
+          (feature.source === 'orf' || !feature_by_id(this.store.state.features, id))
+        ) {
+          this.set_view('linear');
+        }
         this.current_view?.frame_feature?.(id);
       },
       /** Select a feature and zoom the linear view to it, switching to that view if needed. */
       focus_feature: (id) => {
-        const feature = feature_by_id(this.store.state.features, id);
+        const feature =
+          feature_by_id(this.store.state.features, id) ?? find_feature(this.store.state, id);
         if (!feature) return;
         selection.select_feature(id);
         if (this.store.state.view !== 'linear') this.set_view('linear');

@@ -214,6 +214,12 @@ export class LinearView {
     this.$scroll.on('click.fivethree', '[data-fid]', (e) => {
       const id = e.currentTarget.getAttribute('data-fid');
       this.actions.select_feature(id, e.shiftKey);
+      if ((e.originalEvent ?? e).detail === 2) {
+        this.framed_on_click = id;
+        this.actions.frame_feature?.(id);
+      } else {
+        this.framed_on_click = null;
+      }
     });
     this.$scroll.on('click.fivethree', '[data-aid]', (e) => {
       this.actions.select_annotation?.(
@@ -224,7 +230,12 @@ export class LinearView {
     });
     // Only a double click zooms in on a feature; a single click just selects it.
     this.$scroll.on('dblclick.fivethree', '[data-fid]', (e) => {
-      this.frame_feature(e.currentTarget.getAttribute('data-fid'));
+      const id = e.currentTarget.getAttribute('data-fid');
+      if (this.framed_on_click === id) {
+        this.framed_on_click = null;
+        return;
+      }
+      this.actions.frame_feature?.(id);
     });
     this.$scroll.on('click.fivethree', '[data-more]', (e) => {
       const [first, last] = e.currentTarget.getAttribute('data-more').split(',').map(Number);

@@ -810,14 +810,26 @@ export function create_feature_list_panel({ $parent, icon, actions, feature_colo
     close_copy_menu();
     actions.copy_feature?.(target.getAttribute('data-copy-fid'), target.getAttribute('data-kind'));
   });
+  let framed_on_click = null;
   $list.on('click', '[data-fid]', (e) => {
     if (e.target.closest?.('[data-action="toggle-show"], .f3-feature-list-copy-btn')) return;
     const id = e.currentTarget.getAttribute('data-fid');
     actions.select_feature(id, e.shiftKey);
+    if ((e.originalEvent ?? e).detail === 2) {
+      framed_on_click = id;
+      actions.frame_feature?.(id);
+    } else {
+      framed_on_click = null;
+    }
   });
   $list.on('dblclick', '[data-fid]', (e) => {
     if (e.target.closest?.('[data-action="toggle-show"], .f3-feature-list-copy-btn')) return;
-    actions.frame_feature?.(e.currentTarget.getAttribute('data-fid'));
+    const id = e.currentTarget.getAttribute('data-fid');
+    if (framed_on_click === id) {
+      framed_on_click = null;
+      return;
+    }
+    actions.frame_feature?.(id);
   });
   $list.on('click', '[data-action="toggle-enzyme"]', (e) => {
     e.preventDefault();

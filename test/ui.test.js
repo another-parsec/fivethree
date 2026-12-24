@@ -2529,6 +2529,81 @@ ORIGIN
       expect(kinds).toContain('CDS');
       expect(kinds).not.toContain('orf');
     });
+    it('double-clicking an ORF always selects it and frames it in linear or sequence view', async () => {
+      const orf_seq = `ATG${'GCT'.repeat(40)}TAA`;
+      const seq = `${'C'.repeat(420)}${orf_seq}${'G'.repeat(80)}`;
+      const gb = [
+        `LOCUS       TEST_ORF                ${seq.length} bp    DNA     circular SYN 01-JAN-2026`,
+        'ORIGIN',
+        ...Array.from(
+          { length: Math.ceil(seq.length / 60) },
+          (_, i) =>
+            `${String(i * 60 + 1).padStart(9)} ${seq.slice(i * 60, (i + 1) * 60).toLowerCase()}`,
+        ),
+        '//',
+      ].join('\n');
+      start({
+        auto_annotate: false,
+        view: 'circular',
+        orf: { show: false, min_length: 30 },
+      });
+      await fv('load', gb);
+      await settle(60);
+
+      // Open the ORFs tab while in Circular view with ORFs hidden on the map.
+      $el.find('[data-tab="orfs"]').trigger('click');
+      await settle(40);
+      const orf = fv('get_orfs')[0];
+      expect(orf).toBeTruthy();
+
+      // Double-clicking an ORF in the side panel from Circular view selects it, switches to Linear, and zooms to it.
+      $el.find(`.f3-feature-list-item[data-fid="${orf.id}"]`).trigger('dblclick');
+      await settle(40);
+      expect(fv('get_view')).toBe('linear');
+      expect(fv('get_selection')).toMatchObject({
+        feature_id: orf.id,
+        start: orf.start + 1,
+        end: orf.end,
+      });
+      const lin_view = current_viewer.current_view;
+      const span = orf.end - orf.start;
+      const viewport = lin_view.viewport_width();
+      const { max } = zoom_limits(fv('get_record').seq.length, viewport);
+      expect(lin_view.zoom()).toBeCloseTo(Math.min(max, (viewport * 0.8) / span), 5);
+      // Info panel recognizes the selected ORF even while show_orfs is false.
+      expect($el.find('.f3-panel h3').text()).toContain(orf.name);
+
+      // Double-clicking an ORF directly on the Circular map (with ORFs shown) also selects it and zooms in Linear.
+      fv('set_orf', { show: true });
+      fv('set_view', 'circular');
+      fv('clear_selection');
+      await settle(40);
+      $el.find(`.f3-circ [data-fid="${orf.id}"]`).first().trigger('dblclick');
+      await settle(40);
+      expect(fv('get_view')).toBe('linear');
+      expect(fv('get_selection')?.feature_id).toBe(orf.id);
+
+      // Double-clicking an ORF in Sequence view stays in Sequence view, selects it, and scrolls to it.
+      fv('set_view', 'sequence');
+      fv('clear_selection');
+      await settle(40);
+      const seq_view = current_viewer.current_view;
+      seq_view.$scroll.scrollTop(0);
+      $el.find(`.f3-feature-list-item[data-fid="${orf.id}"]`).trigger('dblclick');
+      expect(fv('get_view')).toBe('sequence');
+      expect(fv('get_selection')?.feature_id).toBe(orf.id);
+      expect(seq_view.$scroll.scrollTop()).toBeGreaterThan(0);
+
+      // Double-clicking an ORF bar directly in Sequence view also selects and frames it.
+      fv('clear_selection');
+      const bar = $el.find(`.f3-seq .f3-bar[data-fid="${orf.id}"]`)[0];
+      expect(bar).toBeTruthy();
+      seq_view.$scroll.scrollTop(0);
+      $(bar).trigger('dblclick');
+      expect(fv('get_view')).toBe('sequence');
+      expect(fv('get_selection')?.feature_id).toBe(orf.id);
+      expect(seq_view.$scroll.scrollTop()).toBeGreaterThan(0);
+    });
   });
   it('circular view: numbers sit outside the backbone and labels fit inside or go outside', async () => {
     await mount({

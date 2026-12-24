@@ -229,7 +229,22 @@ export class CircularView {
     });
     $container.append(this.$wrap);
     this.$wrap.on('click.fivethree', '[data-fid]', (e) => {
-      this.actions.select_feature(e.currentTarget.getAttribute('data-fid'), e.shiftKey);
+      const id = e.currentTarget.getAttribute('data-fid');
+      this.actions.select_feature(id, e.shiftKey);
+      if ((e.originalEvent ?? e).detail === 2) {
+        this.framed_on_click = id;
+        this.actions.frame_feature?.(id);
+      } else {
+        this.framed_on_click = null;
+      }
+    });
+    this.$wrap.on('dblclick.fivethree', '[data-fid]', (e) => {
+      const id = e.currentTarget.getAttribute('data-fid');
+      if (this.framed_on_click === id) {
+        this.framed_on_click = null;
+        return;
+      }
+      this.actions.frame_feature?.(id);
     });
     // Scrolling over the map turns the plasmid; the slider in the lower right shows how far.
     this.$wrap.on('wheel.fivethree', (e) => {

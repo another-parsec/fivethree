@@ -8,9 +8,12 @@ import { gc_content } from '../core/dna.js';
 import {
   feature_kind,
   feature_pool,
+  find_feature,
   is_feature_shown,
   is_protein_feature,
   set_feature_visible,
+  set_kind_visible,
+  state_orfs,
 } from '../core/featureFilter.js';
 import { el, escape_html } from './dom.js';
 import {
@@ -65,15 +68,38 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
       if (id) actions.copy_feature?.(id, 'fasta');
     } else if (name === 'toggle-feature-vis' && latest_state) {
       const id = e.currentTarget.getAttribute('data-fid');
-      const pool = feature_pool(latest_state);
-      const feature = pool.find((item) => item.id === id);
-      if (!feature) return;
-      const kind = feature_kind(feature);
-      const members = pool.filter((item) => feature_kind(item) === kind);
       const hidden = {
         hidden_kinds: latest_state.hidden_kinds,
         hidden_ids: latest_state.hidden_ids,
       };
+      const feature =
+        feature_pool(latest_state).find((item) => item.id === id) ?? find_feature(latest_state, id);
+      if (!feature) return;
+      if (feature.source === 'orf') {
+        const members = state_orfs(latest_state);
+        if (!latest_state.show_orfs) {
+          const next = set_feature_visible(
+            set_kind_visible(hidden, 'orf', members, false),
+            feature,
+            members,
+            true,
+          );
+          actions.set_feature_visibility?.({ hide: next.hidden_kinds, hide_ids: next.hidden_ids });
+          actions.set_orf?.({ show: true });
+          return;
+        }
+        const next = set_feature_visible(
+          hidden,
+          feature,
+          members,
+          !is_feature_shown(feature, hidden),
+        );
+        actions.set_feature_visibility?.({ hide: next.hidden_kinds, hide_ids: next.hidden_ids });
+        return;
+      }
+      const pool = feature_pool(latest_state);
+      const kind = feature_kind(feature);
+      const members = pool.filter((item) => feature_kind(item) === kind);
       const next = set_feature_visible(
         hidden,
         feature,
@@ -178,8 +204,11 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
   }
 
   /** What the sequence box shows for the selection: its DNA and, if it codes, its protein. */
-  function selection_content({ selection, info, features, record, protease_cuts, read_frame }) {
-    const feature = selection.feature_id ? feature_by_id(features, selection.feature_id) : null;
+  function selection_content(state) {
+    const { selection, info, features, record, protease_cuts, read_frame } = state;
+    const feature = selection.feature_id
+      ? (feature_by_id(features, selection.feature_id) ?? find_feature(state, selection.feature_id))
+      : null;
     const site = selection.site;
     if (site) {
       // A restriction site is not translated; the DNA marks where the enzyme cuts.
@@ -320,7 +349,9 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
   }
   function selection_details(state) {
     const { selection, info, features } = state;
-    const feature = selection.feature_id ? feature_by_id(features, selection.feature_id) : null;
+    const feature = selection.feature_id
+      ? (feature_by_id(features, selection.feature_id) ?? find_feature(state, selection.feature_id))
+      : null;
     const swatch = feature
       ? `<span class="f3-swatch" style="background:${feature_color(feature, feature_colors)}"></span>`
       : '';
@@ -350,7 +381,8 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
       ? is_feature_shown(feature, {
           hidden_kinds: state.hidden_kinds,
           hidden_ids: state.hidden_ids,
-        })
+        }) &&
+        (feature.source !== 'orf' || state.show_orfs)
       : true;
     const vis_label = feature_shown ? 'Hide feature on map' : 'Show feature on map';
     const quick_actions = feature

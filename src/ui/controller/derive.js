@@ -3,7 +3,7 @@
  * view shares them.
  * @module ui/controller/derive
  */
-import { is_protein_feature } from '../../core/featureFilter.js';
+import { find_feature, is_protein_feature } from '../../core/featureFilter.js';
 import { selection_info } from '../../core/selectionInfo.js';
 import { CodonIndex } from '../../core/codonIndex.js';
 import { feature_by_id } from '../../core/featureIndex.js';
@@ -28,7 +28,9 @@ export function derive_selection(state) {
       info: null,
       codons: derive_codons(state),
     };
-  const feature = selection.feature_id ? feature_by_id(features, selection.feature_id) : undefined;
+  const feature = selection.feature_id
+    ? (feature_by_id(features, selection.feature_id) ?? find_feature(state, selection.feature_id))
+    : undefined;
   const strand = read_strand ?? (selection.strand === -1 ? -1 : 1);
   const frame = read_frame === 0 || read_frame === 1 || read_frame === 2 ? read_frame : null;
   // Only protein-coding features are translated; a promoter or primer is just DNA.

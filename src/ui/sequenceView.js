@@ -137,7 +137,22 @@ export class SequenceView {
       );
     });
     this.$scroll.on('click.fivethree', '.f3-bar, .f3-pcut', (e) => {
-      this.actions.select_feature(String(e.currentTarget.dataset.fid), e.shiftKey);
+      const id = String(e.currentTarget.dataset.fid);
+      this.actions.select_feature(id, e.shiftKey);
+      if ((e.originalEvent ?? e).detail === 2) {
+        this.framed_on_click = id;
+        this.actions.frame_feature?.(id);
+      } else {
+        this.framed_on_click = null;
+      }
+    });
+    this.$scroll.on('dblclick.fivethree', '.f3-bar, .f3-pcut', (e) => {
+      const id = String(e.currentTarget.dataset.fid);
+      if (this.framed_on_click === id) {
+        this.framed_on_click = null;
+        return;
+      }
+      this.actions.frame_feature?.(id);
     });
     this.$hover = el('div', 'f3-hover-layer').appendTo(this.$scroll);
     this.$tip = el('div', 'f3-base-tip').hide().appendTo(this.$scroll);
