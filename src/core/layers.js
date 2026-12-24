@@ -266,3 +266,36 @@ export function layer_detail(layer, length) {
     items: layer.items.map((item) => annotation_detail(item, length)),
   };
 }
+
+/**
+ * Visible layer annotations associated with a feature or range: ones anchored to `feature_id`,
+ * plus any whose span (or junction boundary) overlaps `segments` (0-based half-open).
+ * Anchored marks come first, then ordered by start position.
+ * @param {Layer[]} layers
+ * @param {import('./model.js').Segment[]} segments
+ * @param {(id: string) => object|undefined} feature_lookup
+ * @param {string|null} [feature_id]
+ * @returns {{ item: Annotation, layer: Layer, anchored: boolean }[]}
+ */
+export function annotations_for_segments(layers, segments, feature_lookup, feature_id = null) {
+  if (!layers?.length || !segments?.length) return [];
+  const visible = [...layers].filter((l) => l.visible).sort((a, b) => a.order - b.order);
+  const out = [];
+  for (const layer of visible) {
+    for (const item of resolve_layer(layer, feature_lookup)) {
+      const anchored = Boolean(feature_id && item.anchor?.feature === feature_id);
+      let hit = anchored;
+      if (!hit) {
+        if (item.kind === 'junction') {
+          hit = segments.some((s) => item.at >= s.start && item.at <= s.end);
+        } else if (item.segments?.length) {
+          hit = item.segments.some((a) => segments.some((b) => a.start < b.end && a.end > b.start));
+        }
+      }
+      if (hit) out.push({ item, layer, anchored });
+    }
+  }
+  const pos = (item) => (item.kind === 'junction' ? item.at : (item.segments?.[0]?.start ?? 0));
+  out.sort((a, b) => Number(b.anchored) - Number(a.anchored) || pos(a.item) - pos(b.item));
+  return out;
+}

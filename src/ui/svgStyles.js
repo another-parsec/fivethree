@@ -65,6 +65,7 @@ export const SVG_CSS = `
 .f3-layer-bar-text { font-size: 10.5px; font-weight: 500; text-anchor: middle; pointer-events: none; }
 .f3-layer-text { font-size: 10.5px; font-weight: 500; fill: var(--fivethree-text); paint-order: stroke; stroke: var(--fivethree-bg); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .f3-layer-text-mid { text-anchor: middle; }
+.f3-layer-text-end { text-anchor: end; }
 .f3-layer-line { fill: none; stroke-width: 1.5; pointer-events: none; }
 .f3-layer-glyph { stroke: none; }
 .f3-layer-through { fill: none; stroke-width: 2; pointer-events: none; }

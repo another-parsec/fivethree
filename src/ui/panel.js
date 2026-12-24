@@ -30,6 +30,7 @@ import { enzyme_detail, heat_label } from '../core/enzymeMeta.js';
 import { create_sequence_box } from './sequenceBox.js';
 import { feature_color } from './theme.js';
 import { feature_by_id } from '../core/featureIndex.js';
+import { annotations_for_segments } from '../core/layers.js';
 import { cleavage_products, cut_motif } from '../core/protease.js';
 const HIDDEN_QUALIFIERS = new Set(['translation', 'codon_start', 'transl_table', 'label']);
 /** At or above this fraction the GC percentage is shown bold. */
@@ -121,6 +122,9 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
         ...(shown ? {} : { show: true }),
         hidden_enzymes: hidden,
       });
+    } else if (name === 'select-annotation') {
+      const id = e.currentTarget.getAttribute('data-aid');
+      if (id) actions.select_annotation?.(id, e.shiftKey, e.originalEvent ?? e);
     }
   });
   $panel.on('click', '[data-browse-kind]', (e) => {
@@ -188,6 +192,9 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
   function overview(state) {
     const { record, features } = state;
     const { total, html: summary } = feature_summary(features);
+    const ann_count = (state.layers ?? [])
+      .filter((l) => l.visible)
+      .reduce((sum, l) => sum + l.items.length, 0);
     return `
       <header class="f3-panel-head"><div class="f3-panel-head-main"><h3 class="f3-record-title">${escape_html(record.name)}</h3></div>
         <button type="button" class="f3-btn f3-btn-small f3-panel-close" data-action="close" aria-label="Close panel"><i class="${icon('close')}" aria-hidden="true"></i></button>
@@ -198,6 +205,7 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
         ${row('Topology', escape_html(capitalize(record.topology)))}
         ${row('GC content', gc_percent(record_gc(record)))}
         ${row('Features', format_number(total))}
+        ${ann_count ? row('Annotations', format_number(ann_count)) : ''}
       </dl>
       ${summary ? section('types', 'Feature types', `<ul class="f3-counts">${summary}</ul>`) : ''}
       <div data-slot="sequence"></div>`;
@@ -410,6 +418,37 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
       <div data-slot="sequence"></div>`;
     const protease = feature ? state.protease_cuts?.get(feature.id) : null;
     if (protease) html += cleavage_section(state, protease);
+    const ann_segments = feature
+      ? feature.segments
+      : selection.end > selection.start
+        ? [{ start: selection.start, end: selection.end }]
+        : [
+            { start: selection.start, end: state.record.seq.length },
+            { start: 0, end: selection.end },
+          ];
+    const anns = annotations_for_segments(
+      state.layers,
+      ann_segments,
+      (id) => feature_by_id(features, id) ?? find_feature(state, id),
+      feature?.id ?? null,
+    );
+    if (anns.length) {
+      const items = anns
+        .map(({ item, layer }) => {
+          const color = item.color ?? layer.color ?? '#6f7fe0';
+          const label = item.text ?? capitalize(item.kind);
+          const where =
+            item.kind === 'junction'
+              ? `after ${format_number(item.at)}`
+              : format_range(item.segments[0].start, item.segments[item.segments.length - 1].end);
+          const tip = [item.text, item.detail, `${layer.name} (${item.kind})`, where]
+            .filter(Boolean)
+            .join(' · ');
+          return `<li><button type="button" class="f3-count-btn" data-action="select-annotation" data-aid="${escape_html(item.id)}" title="${escape_html(tip)}"><span class="f3-count-dot" style="background:${color}" aria-hidden="true"></span><span class="f3-count-name">${escape_html(label)}</span><span class="f3-ann-meta">${escape_html(where)}</span></button></li>`;
+        })
+        .join('');
+      html += section('annotations', 'Annotations', `<ul class="f3-counts">${items}</ul>`);
+    }
     if (feature) {
       const rows = Object.entries(feature.qualifiers)
         .filter(([key, value]) => value && !HIDDEN_QUALIFIERS.has(key))
@@ -456,6 +495,7 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
     'hidden_enzymes',
     'show_sites',
     'site_scope',
+    'layers',
   ];
   let last_inputs = null;
   return {

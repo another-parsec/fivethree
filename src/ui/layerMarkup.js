@@ -158,6 +158,7 @@ export function plan_layers(
   feature,
   on_track = new Set(),
   rise = false,
+  margin = WINDOW_MARGIN,
 ) {
   const out = { above: [], below: [], attached: new Map(), placed: new Map() };
   const layers = [...(state.layers ?? [])]
@@ -170,7 +171,7 @@ export function plan_layers(
     const pack_items = [];
     for (const item of resolve_layer(layer, feature)) {
       const spans = spans_of(item, x_of);
-      if (!spans.some(([a, b]) => b >= x0 - WINDOW_MARGIN && a <= x1 + WINDOW_MARGIN)) continue;
+      if (!spans.some(([a, b]) => b > x0 - margin && a < x1 + margin)) continue;
       const host = item.anchor?.feature;
       if (host && on_track.has(host)) {
         if (!by_feature.has(host)) by_feature.set(host, []);
@@ -261,7 +262,8 @@ function glyph_markup(kind, x, y, size, over, color) {
  */
 export function layer_markup(plan, top, ctx) {
   const { items, lanes } = plan;
-  const { x_of, over, seq, root } = ctx;
+  const { x_of, x0, x1, over, seq, root } = ctx;
+  const has_window = Number.isFinite(x0) && Number.isFinite(x1);
   const lane_h = LAYER_LANE;
   const count = Math.max(plan.lane_count, ctx.count ?? 0);
   let out = '';
@@ -275,10 +277,16 @@ export function layer_markup(plan, top, ctx) {
     let parts = '';
     if (item.kind === 'junction') {
       const x = x_of(item.at);
+      if (has_window && (x < x0 - 1 || x > x1 + 1)) continue;
       const glyph = item.glyph ?? 'caret';
+      const flip =
+        has_window &&
+        Boolean(item.text) &&
+        x + HIT_WIDTH / 2 + 2 + lw > x1 &&
+        x - HIT_WIDTH / 2 - 2 - lw >= x0;
       parts += svg_string('rect', {
         class: 'f3-layer-hit',
-        x: x - HIT_WIDTH / 2,
+        x: flip ? x - HIT_WIDTH / 2 - lw - 4 : x - HIT_WIDTH / 2,
         y,
         width: HIT_WIDTH + (lw ? lw + 4 : 0),
         height: lane_h,
@@ -287,7 +295,11 @@ export function layer_markup(plan, top, ctx) {
       if (item.text) {
         parts += svg_string(
           'text',
-          { class: 'f3-layer-text', x: x + HIT_WIDTH / 2 + 2, y: y + 14 },
+          {
+            class: flip ? 'f3-layer-text f3-layer-text-end' : 'f3-layer-text',
+            x: flip ? x - HIT_WIDTH / 2 - 2 : x + HIT_WIDTH / 2 + 2,
+            y: y + 14,
+          },
           escape_html(item.text),
         );
       }
@@ -324,22 +336,31 @@ export function layer_markup(plan, top, ctx) {
         }
       }
     } else {
+      let labeled = false;
       item.segments.forEach((seg, i) => {
-        const left = x_of(seg.start);
-        const w = Math.max(1.5, x_of(seg.end) - left);
+        const raw_left = x_of(seg.start);
+        const raw_right = Math.max(raw_left + 1.5, x_of(seg.end));
         if (i > 0) {
           const previous = item.segments[i - 1];
           if (seg.start > previous.end) {
-            parts += svg_string('line', {
-              class: 'f3-layer-line',
-              x1: x_of(previous.end),
-              x2: left,
-              y1: y + lane_h / 2,
-              y2: y + lane_h / 2,
-              style: `stroke:${color};opacity:.6`,
-            });
+            const j_left = has_window ? Math.max(x_of(previous.end), x0) : x_of(previous.end);
+            const j_right = has_window ? Math.min(raw_left, x1) : raw_left;
+            if (j_right > j_left) {
+              parts += svg_string('line', {
+                class: 'f3-layer-line',
+                x1: j_left,
+                x2: j_right,
+                y1: y + lane_h / 2,
+                y2: y + lane_h / 2,
+                style: `stroke:${color};opacity:.6`,
+              });
+            }
           }
         }
+        const left = has_window ? Math.max(raw_left, x0) : raw_left;
+        const right = has_window ? Math.min(raw_right, x1) : raw_right;
+        const w = right - left;
+        if (w <= 0) return;
         parts += svg_string('rect', {
           class: 'f3-layer-hit',
           x: left,
@@ -358,46 +379,101 @@ export function layer_markup(plan, top, ctx) {
             rx: 3,
             style: `fill:${color}`,
           });
-          if (i === 0 && item.text) {
-            const inside = w >= lw;
+          if (item.text && (!labeled || w >= lw)) {
             const ink = ink_for_color(color, root) ?? '#fff';
-            parts += svg_string(
-              'text',
-              inside
-                ? {
+            const clipped = has_window && (left > raw_left || right < raw_right);
+            if (w >= lw) {
+              parts += svg_string(
+                'text',
+                {
+                  class: 'f3-layer-bar-text',
+                  x: mid,
+                  y: y + lane_h / 2 + 4,
+                  style: `fill:${ink}`,
+                },
+                escape_html(item.text),
+              );
+              labeled = true;
+            } else {
+              const short = shorten(item.text, w - 6);
+              if (clipped && short) {
+                parts += svg_string(
+                  'text',
+                  {
                     class: 'f3-layer-bar-text',
                     x: mid,
                     y: y + lane_h / 2 + 4,
                     style: `fill:${ink}`,
-                  }
-                : { class: 'f3-layer-text', x: left + w + 4, y: y + lane_h / 2 + 4 },
-              escape_html(item.text),
-            );
+                  },
+                  escape_html(short),
+                );
+                labeled = true;
+              } else if (!has_window || right + 4 + lw <= x1) {
+                parts += svg_string(
+                  'text',
+                  { class: 'f3-layer-text', x: right + 4, y: y + lane_h / 2 + 4 },
+                  escape_html(item.text),
+                );
+                labeled = true;
+              } else if (left - 4 - lw >= x0) {
+                parts += svg_string(
+                  'text',
+                  {
+                    class: 'f3-layer-text f3-layer-text-end',
+                    x: left - 4,
+                    y: y + lane_h / 2 + 4,
+                  },
+                  escape_html(item.text),
+                );
+                labeled = true;
+              } else if (short) {
+                parts += svg_string(
+                  'text',
+                  {
+                    class: 'f3-layer-bar-text',
+                    x: mid,
+                    y: y + lane_h / 2 + 4,
+                    style: `fill:${ink}`,
+                  },
+                  escape_html(short),
+                );
+                labeled = true;
+              }
+            }
           }
         } else {
           // bracket: a line with ticks pointing toward the sequence; label: rule facing the
-          // sequence with the text on the outer side.
+          // sequence with the text on the outer side. Only draw end ticks on real segment ends.
           const line_y = over ? y + lane_h - 6 : y + 6;
           const ticks = item.kind === 'bracket' ? 4 : 0;
           const tick_y = over ? line_y + ticks : line_y - ticks;
+          const left_tick = ticks && (!has_window || raw_left >= x0);
+          const right_tick = ticks && (!has_window || raw_right <= x1);
           parts += svg_string('path', {
             class: 'f3-layer-line',
-            d: `M${left},${tick_y}V${line_y}H${left + w}V${tick_y}`,
+            d: `${left_tick ? `M${left},${tick_y}V${line_y}` : `M${left},${line_y}`}H${right}${right_tick ? `V${tick_y}` : ''}`,
             style: `stroke:${color}`,
           });
-          if (i === 0 && item.text) {
-            parts += svg_string(
-              'text',
-              {
-                class: 'f3-layer-text f3-layer-text-mid',
-                x: mid,
-                y: over ? y + 11 : y + lane_h - 4,
-              },
-              escape_html(item.text),
-            );
+          if (item.text && (!labeled || w >= lw)) {
+            const shown = has_window ? shorten(item.text, x1 - x0 - 4) : item.text;
+            if (shown) {
+              const half = (shown.length * CHAR_WIDTH) / 2;
+              const tx = has_window ? Math.max(x0 + half + 2, Math.min(x1 - half - 2, mid)) : mid;
+              parts += svg_string(
+                'text',
+                {
+                  class: 'f3-layer-text f3-layer-text-mid',
+                  x: tx,
+                  y: over ? y + 11 : y + lane_h - 4,
+                },
+                escape_html(shown),
+              );
+              labeled = true;
+            }
           }
         }
       });
+      if (!parts) continue;
     }
     out += item_group(item, layer, parts);
   }

@@ -424,4 +424,85 @@ describe('layers on the viewer', () => {
     expect(backbone).toBeTruthy();
     expect(Number(leader.getAttribute('y2'))).toBeCloseTo(Number(backbone.getAttribute('y1')));
   });
+
+  it('repeats annotation labels on every row in Sequence view without clipping at row edges', async () => {
+    const el = await load('ACGT'.repeat(120)); // 480 bp -> multiple rows
+    el.set_view('sequence');
+    el.add_layer({ id: 'domains', placement: 'above' });
+    const region = el.add_annotation('domains', {
+      kind: 'region',
+      start: 20,
+      end: 360,
+      text: 'Reporter cassette',
+    });
+    const bracket = el.add_annotation('domains', {
+      kind: 'bracket',
+      start: 20,
+      end: 360,
+      text: 'EGFP ORF',
+    });
+    await settle(80);
+    const region_nodes = [
+      ...el.shadowRoot.querySelectorAll(`.f3-seq-layers [data-aid="${region.id}"]`),
+    ];
+    const bracket_nodes = [
+      ...el.shadowRoot.querySelectorAll(`.f3-seq-layers [data-aid="${bracket.id}"]`),
+    ];
+    expect(region_nodes.length).toBeGreaterThanOrEqual(3);
+    expect(bracket_nodes.length).toBeGreaterThanOrEqual(3);
+    for (const g of [...region_nodes, ...bracket_nodes]) {
+      const svg_w = Number(g.closest('svg').getAttribute('width'));
+      const text = g.querySelector('text');
+      expect(text).toBeTruthy();
+      expect(text.textContent.length).toBeGreaterThan(0);
+      const x = Number(text.getAttribute('x'));
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(svg_w);
+    }
+  });
+
+  it('lists associated annotations in the right info panel and counts them in the left feature list', async () => {
+    const el = await load();
+    const f = el.add_feature({ start: 20, end: 80, type: 'CDS', name: 'egfp' });
+    el.add_layer({ id: 'domains', name: 'Domains' });
+    const anchored = el.add_annotation('domains', {
+      feature: f.id,
+      from: 5,
+      to: 25,
+      text: 'Chromophore',
+    });
+    const overlapping = el.add_annotation('domains', {
+      kind: 'bracket',
+      start: 20,
+      end: 80,
+      text: 'EGFP ORF',
+    });
+    el.add_annotation('domains', { start: 1, end: 10, text: 'Unrelated' });
+    el.select_feature(f.id);
+    if (!el.shadowRoot.querySelector('.f3-panel-open')) {
+      el.shadowRoot.querySelector('[data-action="panel"]').click();
+    }
+    if (!el.shadowRoot.querySelector('.f3-feature-list-open')) {
+      el.shadowRoot.querySelector('.f3-feature-list-fab button').click();
+    }
+    await settle(80);
+    // Right info panel shows an Annotations section with the two associated marks (not Unrelated).
+    const sec = el.shadowRoot.querySelector('.f3-panel [data-sec="annotations"]');
+    expect(sec).toBeTruthy();
+    const names = [...sec.querySelectorAll('.f3-count-name')].map((n) => n.textContent);
+    expect(names).toEqual(['Chromophore', 'EGFP ORF']);
+    // Clicking an annotation row in the panel selects it and emits annotation.click.
+    const clicked = [];
+    el.addEventListener('annotation.click', (e) => clicked.push(e.detail.annotation.id));
+    sec
+      .querySelector(`[data-aid="${overlapping.id}"]`)
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(clicked).toEqual([overlapping.id]);
+    expect(el.get_selection()).toMatchObject({ start: 20, end: 80 });
+    // Left feature list row shows the annotation count in its metadata.
+    const row = el.shadowRoot.querySelector(`.f3-feature-list-item[data-fid="${f.id}"]`);
+    expect(row.querySelector('.f3-feature-list-meta').textContent).toContain('2 annotations');
+    // Anchored mark came first in the list.
+    expect(sec.querySelector('[data-aid]').getAttribute('data-aid')).toBe(anchored.id);
+  });
 });

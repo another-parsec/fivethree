@@ -521,6 +521,13 @@
   flex: none;
   font-variant-numeric: tabular-nums;
 }
+.f3-ann-meta {
+  flex: none;
+  font-family: var(--fivethree-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fivethree-muted);
+}
 .f3-muted {
   font-weight: 400;
   letter-spacing: 0;

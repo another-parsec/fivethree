@@ -323,7 +323,17 @@ export class SequenceView {
       const lookup = (id) => find_feature(state, id);
       for (let r = 0; r < rows; r++) {
         const x_of = (base) => (base - r * per_line) * char_width;
-        const plan = plan_layers(state, x_of, 0, per_line * char_width, new Map(), lookup);
+        const plan = plan_layers(
+          state,
+          x_of,
+          0,
+          per_line * char_width,
+          new Map(),
+          lookup,
+          new Set(),
+          false,
+          0,
+        );
         if (!plan.above.length && !plan.below.length) continue;
         const above = plan.above.filter((p) => p.lane_count);
         const below = plan.below.filter((p) => p.lane_count);
@@ -1327,6 +1337,8 @@ export class SequenceView {
     if (!plan) return '';
     const ctx = {
       x_of: plan.x_of,
+      x0: 0,
+      x1: width,
       root: this.$root?.[0],
       seq: { top: line_top, strand_h: LINE_HEIGHT, height: both ? 2 * LINE_HEIGHT : LINE_HEIGHT },
     };

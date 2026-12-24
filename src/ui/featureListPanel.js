@@ -7,6 +7,7 @@ import {
   feature_class,
   feature_kind,
   feature_pool,
+  find_feature,
   is_feature_shown,
   kind_label,
   kind_state,
@@ -14,6 +15,7 @@ import {
   set_feature_visible,
   set_kind_visible,
 } from '../core/featureFilter.js';
+import { annotations_for_segments } from '../core/layers.js';
 import { feature_length } from '../core/model.js';
 import { is_primer, primer_tm } from '../core/primer.js';
 import { enzyme_detail, heat_label } from '../core/enzymeMeta.js';
@@ -106,6 +108,7 @@ const LIST_STALE_KEYS = [
   'show_sites',
   'hidden_enzymes',
   'site_filter',
+  'layers',
 ];
 
 /**
@@ -950,14 +953,27 @@ export function create_feature_list_panel({ $parent, icon, actions, feature_colo
         .filter(Boolean)
         .join(' \u00b7 ');
     }
+    const ann_count = latest?.layers?.length
+      ? annotations_for_segments(
+          latest.layers,
+          feature.segments,
+          (id) => find_feature(latest, id),
+          feature.id,
+        ).length
+      : 0;
+    const ann_tag = ann_count
+      ? ` \u00b7 ${ann_count} ${ann_count === 1 ? 'annotation' : 'annotations'}`
+      : '';
     if (!is_primer(feature) || !latest?.record) {
       const strand = feature.strand === -1 ? '\u2212' : '+';
-      return `${kind_label(feature_kind(feature))} \u00b7 ${format_bp(feature_length(feature))} \u00b7 ${place} \u00b7 ${strand}`;
+      return `${kind_label(feature_kind(feature))} \u00b7 ${format_bp(feature_length(feature))} \u00b7 ${place} \u00b7 ${strand}${ann_tag}`;
     }
     const tm = primer_tm(latest.record, feature);
-    return [`${format_number(feature_length(feature))} nt`, tm === null ? '' : format_tm(tm), place]
-      .filter(Boolean)
-      .join(' · ');
+    return (
+      [`${format_number(feature_length(feature))} nt`, tm === null ? '' : format_tm(tm), place]
+        .filter(Boolean)
+        .join(' · ') + ann_tag
+    );
   }
 
   function row_html(feature) {
