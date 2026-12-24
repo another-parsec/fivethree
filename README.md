@@ -2,26 +2,43 @@
   <img alt="fivethree" src="docs/logo-readme.svg" height="52" />
 </p>
 
-Embeddable, zero-dependency, client-side DNA viewer (`<fivethree-view>`) with Linear, Sequence
-(virtualized for megabase inputs), and Circular views. Includes inline SVG icons, CSS, TypeScript
-types, auto-annotation, 74 restriction enzymes (with double-stranded cut-preview tooltips and
-scoped scanning above 250 kb), translation/ORFs (with codon tooltips and protease cut markers),
-primer Tm, feature context menus, IUPAC/peptide search, layers, and numeric data tracks.
+Embeddable, zero-dependency, client-side DNA sequence viewer (`<fivethree-view>`) with Circular,
+Linear, and Sequence views, built-in sequence analysis, and a headless core for Node and SSR.
 
-[Live demo](https://another-parsec.github.io/fivethree/) · [npm](https://www.npmjs.com/package/fivethree)
+Try the **[live demo](https://another-parsec.github.io/fivethree/)** (sample plasmids, light/dark
+themes, or drop your own files) · [npm](https://www.npmjs.com/package/fivethree)
 
 ![Circular view of pEGFP-N1](docs/screenshot-circular.png)
-
-- **DNA only:** standalone protein FASTA / amino-acid files are not supported (protein appears as
-  translations, ORFs, and six-frame peptide search on DNA).
-- **Formats** (detected from content, then extension): GenBank / ApE, FASTA, SnapGene `.dna`, EMBL,
-  GFF3, raw sequence, `.gz`, and multi-record files.
-- **Size:** `dist/fivethree.min.js` is ~585 KB minified (~189 KB gzipped); `fivethree/core` is
-  ~153 KB unminified (~46 KB gzipped).
 
 | Linear view (GC% data track &amp; protein panel)                           | Sequence view (dark mode, protease &amp; sticky-end cuts)                                |
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | ![Linear view of pEGFP-N1 with GC% data track](docs/screenshot-linear.png) | ![Sequence view of a tagged fusion construct in dark mode](docs/screenshot-sequence.png) |
+
+## Features
+
+- **Three views:** Circular, Linear, and Sequence views with synchronized selection, light/dark
+  themes, and export (FASTA, GenBank, SVG, PNG).
+- **File formats:** Auto-detects GenBank / ApE, FASTA, SnapGene `.dna`, EMBL, GFF3, raw sequence,
+  `.gz`, and multi-record files from content, then extension _(DNA only — standalone protein files
+  are not supported)_.
+- **Built-in analysis:** Automatic feature annotation, 74 restriction enzymes, six-frame translation
+  and ORF detection, primer Tm and protein stats, and IUPAC DNA & peptide search.
+- **Extensible:** Custom annotation layers, numeric data tracks, per-residue coloring, and full
+  programmatic control via HTML attributes, properties, methods, and events.
+- **Self-contained:** Zero runtime dependencies, Shadow DOM encapsulation with bundled CSS and
+  inline SVG icons, TypeScript types, and a DOM-free `fivethree/core` entry point for Node and SSR.
+
+### Details & performance
+
+- **Large sequences:** Sequence view is virtualized for megabase inputs; restriction scanning
+  automatically scopes to the visible window above 250 kb; numeric data tracks downsample to the
+  viewport; auto-annotation runs in a Web Worker (main-thread fallback) and skips sequences above
+  `large_sequence` (default 1.5 Mb).
+- **Interactive inspection:** Double-stranded cut-preview tooltips on restriction sites, codon
+  tooltips and protease cut markers on coding translations, right-click feature context menus, an
+  info panel, and keyboard shortcuts.
+- **Bundle size:** `dist/fivethree.min.js` is ~585 KB minified (~189 KB gzipped); `fivethree/core`
+  is ~153 KB unminified (~46 KB gzipped).
 
 ## Quick start
 
@@ -506,14 +523,17 @@ npm run dev         # rebuild dist/ on change (no HTTP server)
 ```
 
 `dist/`, `examples/samples.js`, and `site/` are build output and are not committed. After
-`npm run build`, open `examples/index.html`. Serve the repo root if the browser blocks local
-scripts. Pushes to `main` deploy `site/` to [GitHub Pages](https://another-parsec.github.io/fivethree/).
+`npm run build`, open `examples/index.html` to run the demo page locally (serve the repo root if the
+browser blocks local scripts). Pushes to `main` deploy `site/` to the
+[live demo](https://another-parsec.github.io/fivethree/) on GitHub Pages.
 
 Architecture & contributor guide: [ARCHITECTURE.md](ARCHITECTURE.md). See also
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Known limits
 
+- **DNA only:** standalone protein FASTA / amino-acid files are not supported (protein appears as
+  translations, ORFs, and six-frame peptide search on DNA).
 - SnapGene `.dna` parsing follows the published packet layout and is tested primarily on synthetic
   files.
 - Short library elements (promoters, primers, tags) are verified with synthetic tests; coding
