@@ -59,7 +59,9 @@
   --fivethree-mark-line: #d0508f;
   --fivethree-cut: #000000; /* cut lines and enzyme names in the Sequence view */
   --fivethree-protease-cut: #d9480f; /* where a protease cuts a protein (TEV, HRV 3C, ...) */
-  --fivethree-protease-halo: #ffffff; /* the outline that keeps a cut readable on a colored bar */
+  --fivethree-protease-halo: var(
+    --fivethree-bg
+  ); /* the outline that keeps a cut readable on a colored bar */
   --fivethree-auto-bg: #ece6f8; /* the purple "Auto" badge */
   --fivethree-auto-text: #5e4a96;
   --fivethree-warn-bg: #f0edf8;

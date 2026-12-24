@@ -12,7 +12,6 @@ import {
   features_in_range,
   lower_bound,
 } from '../core/featureIndex.js';
-import { draws_translation } from '../core/codonIndex.js';
 import { MAX_SITE_SCOPE } from '../core/restriction.js';
 import { hoist_window } from '../core/layout.js';
 import { find_feature } from '../core/featureFilter.js';
@@ -1026,7 +1025,7 @@ export class LinearView {
     const aa_of = new Set();
     if (show_codons && !features_capped) {
       for (const f of visible_features)
-        if (draws_translation(f) && track_of(f) === 'features') aa_of.add(f.id);
+        if (codons.has(f.id) && track_of(f) === 'features') aa_of.add(f.id);
     }
     const aa_pad = (id) => (aa_of.has(id) ? AA_PAD : 0);
     const packed = features_capped
@@ -1149,7 +1148,14 @@ export class LinearView {
         codon_labels += drawn.labels;
       }
       body += shapes;
-      body += this.protease_lines_markup(state.protease_cuts, x_of, x0, x1, aa_top, selection);
+      body += this.protease_lines_markup(
+        state.protease_cuts,
+        x_of,
+        x0,
+        x1,
+        (id) => aa_top(codons.owner_of(id) ?? id),
+        selection,
+      );
     }
     if (site_pack) {
       // Shown (by ui/enzymeFocus) while an enzyme name is hovered: the bases it recognizes and the

@@ -35,6 +35,101 @@ const extent = (feature) => {
   return { start, end, length };
 };
 
+const codon_phase = (feature) =>
+  Math.max(0, Math.min(2, Number(feature.qualifiers?.codon_start ?? 1) - 1));
+
+/**
+ * Does `outer` contain every segment of `inner` as a contiguous slice of `outer`'s reading
+ * sequence, on the same strand and in the exact same reading frame?
+ */
+function contains_in_frame(outer, inner) {
+  if (outer.strand !== inner.strand) return false;
+  if (outer.start > inner.start || outer.end < inner.end) return false;
+  const o_segs = outer.feature.segments;
+  const i_segs = inner.feature.segments;
+  if (o_segs.length === 1 && i_segs.length === 1) {
+    const offset =
+      outer.strand === -1 ? o_segs[0].end - i_segs[0].end : i_segs[0].start - o_segs[0].start;
+    return (offset + inner.phase - outer.phase) % 3 === 0;
+  }
+  // Multi-segment (spliced or origin-wrapping): `inner`'s segments must match a contiguous run
+  // inside `outer`'s segments so no bases are skipped or inserted between them.
+  const first = o_segs.findIndex((s) => s.start <= i_segs[0].start && i_segs[0].end <= s.end);
+  if (first < 0 || first + i_segs.length > o_segs.length) return false;
+  for (let k = 0; k < i_segs.length; k++) {
+    const os = o_segs[first + k];
+    const is = i_segs[k];
+    if (os.start > is.start || os.end < is.end) return false;
+    if (k > 0 && is.start !== os.start) return false;
+    if (k < i_segs.length - 1 && is.end !== os.end) return false;
+  }
+  let offset = 0;
+  if (outer.strand === -1) {
+    const last = first + i_segs.length - 1;
+    for (let k = o_segs.length - 1; k > last; k--) offset += o_segs[k].end - o_segs[k].start;
+    offset += o_segs[last].end - i_segs[i_segs.length - 1].end;
+  } else {
+    for (let k = 0; k < first; k++) offset += o_segs[k].end - o_segs[k].start;
+    offset += i_segs[0].start - o_segs[first].start;
+  }
+  return (offset + inner.phase - outer.phase) % 3 === 0;
+}
+
+/**
+ * Which feature owns the drawn translation for each translatable feature. A feature contained
+ * within a longer (or higher-ranked) feature on the same strand and in the same reading frame
+ * shares that enclosing feature's translation instead of drawing an identical second copy.
+ * @param {import('./model.js').Feature[]} features
+ * @returns {Map<string, string>}  feature id -> owning feature id
+ */
+export function translation_owners(features = []) {
+  const candidates = [];
+  for (let index = 0; index < features.length; index++) {
+    const feature = features[index];
+    if (!draws_translation(feature)) continue;
+    const { start, end, length } = extent(feature);
+    candidates.push({
+      feature,
+      start,
+      end,
+      length,
+      strand: feature.strand === -1 ? -1 : 1,
+      phase: codon_phase(feature),
+      cds: feature.type === 'CDS' ? 1 : 0,
+      index,
+    });
+  }
+  candidates.sort(
+    (a, b) =>
+      a.start - b.start ||
+      b.end - a.end ||
+      b.length - a.length ||
+      b.cds - a.cds ||
+      a.index - b.index,
+  );
+  const owners = new Map();
+  const active = [];
+  for (const item of candidates) {
+    for (let i = active.length - 1; i >= 0; i--) {
+      if (active[i].end <= item.start) active.splice(i, 1);
+    }
+    let owner = null;
+    for (const candidate of active) {
+      if (contains_in_frame(candidate, item)) {
+        owner = candidate;
+        break;
+      }
+    }
+    if (owner) {
+      owners.set(item.feature.id, owner.feature.id);
+    } else {
+      owners.set(item.feature.id, item.feature.id);
+      active.push(item);
+    }
+  }
+  return owners;
+}
+
 export class CodonIndex {
   /**
    * @param {import('./model.js').DnaRecord|null} record
@@ -42,14 +137,16 @@ export class CodonIndex {
    */
   constructor(record, features = []) {
     this.record = record;
-    /** Protein features that can be translated, by start. */
+    /** Protein features that draw their own translation, by start. */
     this.items = [];
     this.max_span = 0;
     this.kept = new Map();
     this.by_id = new Map();
+    this.owners = new Map();
     if (!record) return;
+    this.owners = translation_owners(features);
     for (const feature of features) {
-      if (!draws_translation(feature)) continue;
+      if (this.owners.get(feature.id) !== feature.id) continue;
       const { start, end } = extent(feature);
       this.items.push({ feature, start, end });
       this.by_id.set(feature.id, this.items.at(-1));
@@ -61,6 +158,16 @@ export class CodonIndex {
   /** How many features carry amino acids; 0 means there is nothing to draw. */
   get length() {
     return this.items.length;
+  }
+
+  /** Whether `id` draws its own translation band (as opposed to sharing an enclosing feature's). */
+  has(id) {
+    return this.by_id.has(id);
+  }
+
+  /** The feature id that draws the translation covering `id`, or null if `id` is not translated. */
+  owner_of(id) {
+    return this.owners.get(id) ?? null;
   }
 
   /** The codons of one feature, by its id. Empty when that feature is not translated. */

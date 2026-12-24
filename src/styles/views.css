@@ -272,24 +272,21 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 2px;
+  left: 3px;
   width: 2px;
   content: '';
   background: var(--fivethree-protease-cut);
-  box-shadow: 0 0 0 2px var(--fivethree-protease-halo);
+  box-shadow: 0 0 0 1.5px var(--fivethree-protease-halo);
 }
 .f3-pcut-notch {
   z-index: 3;
-}
-.f3-pcut-notch::before {
-  border-left-style: solid;
 }
 .f3-pcut-notch::after {
   position: absolute;
   top: -5px;
   left: 0;
   width: 8px;
-  height: 6px;
+  height: 5px;
   content: '';
   background: var(--fivethree-protease-cut);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
@@ -322,7 +319,7 @@
   pointer-events: none;
 }
 .f3-pcut.f3-selected::before {
-  left: 1px;
+  left: 2.5px;
   width: 3px;
 }
 /* The other strand's part of a staggered cut: across, then down */

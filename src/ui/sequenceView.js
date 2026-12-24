@@ -3,7 +3,7 @@
  * near) the viewport are in the DOM, so very long sequences stay fast.
  * @module ui/sequenceView
  */
-import { draws_translation } from '../core/codonIndex.js';
+import { translation_owners } from '../core/codonIndex.js';
 import { pack_lanes } from '../core/layout.js';
 import { codon_at } from '../core/translate.js';
 import { split_wrapped_span } from '../core/utils.js';
@@ -298,6 +298,7 @@ export class SequenceView {
       rows,
       per_line,
       both,
+      translation_owners(features),
     );
     // Annotation layers, packed per row: bands above the sequence (over the primers) and under
     // the features. Marks are laid out against the row's own columns; a mark running over a row
@@ -742,7 +743,9 @@ export class SequenceView {
         if (r.top < view_top || r.top > view_bottom) continue;
         out += box(r, r.top, LINE_HEIGHT);
         if (this.layout.both) out += box(r, r.top + this.strand_offset(r.row), LINE_HEIGHT);
-        const lane = this.feature_lane(feature, r.row);
+        const owner_id = state.codons.owner_of(feature.id);
+        const owner = owner_id ? (feature_by_id(state.features, owner_id) ?? feature) : feature;
+        const lane = this.feature_lane(owner, r.row);
         if (this.aa_block(r.row, lane)) {
           const y = this.row_stack(r.top, r.row).feature_top + this.feature_aa_dy(r.row, lane);
           out += box(r, y, TRANSLATION_HEIGHT);
@@ -1243,13 +1246,14 @@ export class SequenceView {
       for (const protease of state.protease_cuts?.values() ?? []) {
         const { cut } = protease;
         if (cut < from || cut > to || (cut === to && to < record.seq.length)) continue;
-        const host = feature_by_id(features, protease.feature_id);
+        const owner_id = state.codons.owner_of(protease.feature_id) ?? protease.feature_id;
+        const host = feature_by_id(features, owner_id);
         if (!host) continue;
         const lane = this.feature_lane(host, row);
         if (!this.aa_block(row, lane)) continue;
-        const y = feature_top + this.feature_aa_dy(row, lane);
+        const y = feature_top + this.feature_aa_dy(row, lane) + AA_INDEX_BAND - 1;
         const selected = selection?.feature_id === protease.feature_id ? ' f3-selected' : '';
-        html += `<div class="f3-pcut f3-pcut-aa${selected}" data-fid="${protease.feature_id}" style="left:${edge(cut)}px;top:${y}px;height:${TRANSLATION_HEIGHT}px" title="${escape_html(protease_title(protease))}"></div>`;
+        html += `<div class="f3-pcut f3-pcut-aa${selected}" data-fid="${protease.feature_id}" style="left:${edge(cut)}px;top:${y}px;height:${TRANSLATION_HEIGHT - AA_INDEX_BAND + 2}px" title="${escape_html(protease_title(protease))}"></div>`;
       }
     }
     const band_top = ROW_PADDING / 2 + (band?.height ?? 0);
@@ -1353,14 +1357,14 @@ export class SequenceView {
  * on every other row it takes the highest free lane, so it stays against its translation.
  * `row_aa_lanes[row]` is the set of lanes on that row that carry a translation.
  */
-function pack_feature_rows(features, rows, per_line, both) {
+function pack_feature_rows(features, rows, per_line, both, owners) {
   const feature_row_lane = new Map();
   const row_lanes = new Array(rows).fill(0);
   const row_aa_lanes = new Array(rows).fill(null);
   const buckets = new Array(rows);
   for (const feature of features) {
     if (track_for(feature, both) !== 'features') continue;
-    const translated = draws_translation(feature);
+    const translated = owners.get(feature.id) === feature.id;
     for (const seg of feature.segments) {
       if (seg.end <= seg.start) continue;
       const first = Math.max(0, Math.floor(seg.start / per_line));

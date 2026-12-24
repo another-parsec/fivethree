@@ -47,10 +47,10 @@ export const SVG_CSS = `
 .f3-svg-recog { opacity: 0; pointer-events: none; }
 .f3-svg-recog-band { fill: var(--fivethree-site); fill-opacity: 0.18; }
 .f3-svg-recog-cut { stroke: var(--fivethree-cut); stroke-width: 2; }
-.f3-svg-pcut-halo { stroke: var(--fivethree-protease-halo); stroke-width: 6; }
+.f3-svg-pcut-halo { stroke: var(--fivethree-protease-halo); stroke-width: 5; }
 .f3-svg-pcut { stroke: var(--fivethree-protease-cut); stroke-width: 2; }
 .f3-svg-pcut-aa { stroke-width: 2; }
-.f3-svg-pcut-tri { fill: var(--fivethree-protease-cut); stroke: var(--fivethree-protease-halo); stroke-width: 3; stroke-linejoin: round; paint-order: stroke fill; }
+.f3-svg-pcut-tri { fill: var(--fivethree-protease-cut); stroke: var(--fivethree-protease-halo); stroke-width: 2.5; stroke-linejoin: round; paint-order: stroke fill; }
 .f3-svg-pcut-hit { fill: transparent; stroke: none; }
 .f3-pcut.f3-selected .f3-svg-pcut { stroke-dasharray: none; stroke-width: 2.5; }
 .f3-svg-site-line-more { stroke-width: 1; opacity: 0.7; }

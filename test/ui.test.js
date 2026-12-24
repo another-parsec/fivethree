@@ -1692,6 +1692,11 @@ ${origin}
     expect($el.find('.f3-pcut-dna').length).toBe(0);
     expect($el.find(`.f3-pcut-aa[data-fid="${site.id}"]`).length).toBe(1);
     expect($el.find(`.f3-pcut-notch[data-fid="${site.id}"]`).length).toBe(1);
+    // TEV site is inside His-TEV-tail in-frame, so the translation is drawn once (22 codons), not twice.
+    const letters = $el
+      .find('.f3-aa-codon')
+      .filter((_, node) => node.textContent.trim().length > 0);
+    expect(letters.length).toBe(22);
     $el.find(`.f3-pcut-aa[data-fid="${site.id}"]`).trigger('click');
     await settle(30);
     expect(fv('get_selection').feature_id).toBe(site.id);
