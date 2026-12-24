@@ -140,7 +140,7 @@ const DEMO_CODONS = {
 
 /** The parts of the demo fusion, in order; each becomes a feature of its own inside the CDS. */
 const FUSION_PARTS = [
-  ['MGSSHHHHHHSSG', '8xHis tag', 'misc_feature', 'Nickel affinity handle'],
+  ['MGSSHHHHHHSSG', '6xHis tag', 'misc_feature', 'Nickel affinity handle'],
   ['LVPRGS', 'Thrombin site', 'misc_feature', 'Thrombin cuts LVPR / GS'],
   ['ENLYFQG', 'TEV site', 'misc_feature', 'TEV protease cuts ENLYFQ / G'],
   [null, 'EGFP', 'CDS', 'Enhanced green fluorescent protein'],
