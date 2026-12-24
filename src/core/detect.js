@@ -30,6 +30,7 @@ import { LIBRARY } from '../data/features.js';
 import { normalize_extra } from './extraLibrary.js';
 const PROTEIN_K = 3;
 const MIN_PARTIAL_RESIDUES = 40;
+const MIN_PARTIAL_COVERAGE = 0.5;
 
 /**
  * @typedef {Object} DetectOptions
@@ -66,16 +67,22 @@ function detect_proteins(text, entries, options, n, segments) {
     const min_coverage = options.min_coverage ?? entry.min_coverage ?? 0.85;
     const partial_allowed =
       options.allow_partial && entry.sequence.length > MIN_PARTIAL_RESIDUES * 2;
+    const effective_coverage = partial_allowed
+      ? Math.min(
+          min_coverage,
+          Math.max(MIN_PARTIAL_COVERAGE, MIN_PARTIAL_RESIDUES / entry.sequence.length),
+        )
+      : min_coverage;
+    const min_seg_len = Math.floor(entry.sequence.length * effective_coverage * 0.9);
     const index = cached_kmer_index(entry.sequence, PROTEIN_K);
     for (const seg of segments) {
-      if (seg.aa.length < Math.min(entry.sequence.length * min_coverage, MIN_PARTIAL_RESIDUES))
-        continue;
+      if (seg.aa.length < min_seg_len) continue;
       const matches = find_approximate_matches(seg.aa, entry.sequence, {
         scoring: PROTEIN_SCORING,
         k: PROTEIN_K,
         index,
         min_identity,
-        min_coverage: partial_allowed ? MIN_PARTIAL_RESIDUES / entry.sequence.length : min_coverage,
+        min_coverage: effective_coverage,
       });
       for (const m of matches) {
         const found = protein_hit(text, entry, seg, m);

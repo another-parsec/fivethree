@@ -162,7 +162,7 @@ describe('auto-annotation on real plasmids', () => {
       seq: record.seq,
       topology: 'circular',
     });
-    expect(names(detect_features(bare))).toContain('p15A ori');
+    expect(names(detect_features(bare))).toEqual(expect.arrayContaining(['p15A ori', 'TetA']));
   });
   it('detects mCherry in its original cDNA record', async () => {
     const record = await load_record('AY678264.gb');
@@ -222,7 +222,7 @@ describe('fuzzy matching', () => {
     );
     expect(names(found)).toContain('CMV promoter');
   });
-  it('finds partial copies only when allowed', () => {
+  it('finds partial copies only when allowed, and rejects tiny fragments even then', () => {
     const half = back_translate(protein('AmpR').slice(0, 150), 2);
     const record = create_record({
       seq: `${background(300, 9)}ATG${half}TAA${background(300, 10)}`,
@@ -235,6 +235,23 @@ describe('fuzzy matching', () => {
     expect(partial).toMatchObject({
       partial: true,
     });
+
+    // A 20% fragment of KanR or 10% fragment of SpCas9 must not be labeled even with allow_partial.
+    for (const [name, frac, seed] of [
+      ['NeoR/KanR', 0.2, 401],
+      ["KanR (aph(3')-Ia)", 0.2, 402],
+      ['SpCas9', 0.1, 403],
+    ]) {
+      const ref = protein(name);
+      const frag = back_translate(ref.slice(0, Math.round(ref.length * frac)), seed);
+      const frag_record = create_record({
+        seq: `${background(300, seed + 10)}ATG${frag}TAA${background(300, seed + 20)}`,
+        topology: 'linear',
+      });
+      expect(names(detect_features(frag_record, { allow_partial: true })), name).not.toContain(
+        name,
+      );
+    }
   });
   it('detects self-labeling proteins and Spy peptide tags', () => {
     const tags = ['SNAP-tag', 'CLIP-tag', 'HaloTag7', 'SpyCatcher'];
@@ -561,4 +578,64 @@ describe('fuzzy matching', () => {
         ).toContain(name);
       }
   });
+  it('detects expanded plasmid staples (KanR, TetA, ccdB, CRISPR, promoters, origins, Gateway, motifs)', () => {
+    for (const [i, name] of [
+      "KanR (aph(3')-Ia)",
+      'TetA',
+      'NatR (nat1)',
+      'ccdB',
+      'ROP',
+      'HSV-TK',
+      'mRuby3',
+      'SaCas9',
+      'LbCas12a',
+    ].entries()) {
+      const gene = `ATG${back_translate(protein(name), 500 + i)}TAA`;
+      const seq = `${background(350, 510 + i)}${gene}${background(350, 520 + i)}`;
+      for (const s of [seq, reverse_complement(seq)])
+        expect(
+          names(detect_features(create_record({ seq: s, topology: 'linear' }))),
+          name,
+        ).toContain(name);
+    }
+    for (const [i, name] of [
+      'SV40 ori',
+      'pSC101 ori',
+      'R6Kγ ori',
+      'U6 promoter',
+      'H1 promoter',
+      'EFS promoter',
+      'RSV promoter',
+      'HSV TK promoter',
+      'tac promoter',
+      'TEF1 promoter',
+      'hGH poly(A) signal',
+      'ADH1 terminator',
+      'attL1',
+      'attL2',
+      'attR1',
+      'attR2',
+      'lac operator',
+    ].entries()) {
+      const seq = `${background(350, 530 + i)}${dna_ref(name)}${background(350, 540 + i)}`;
+      for (const s of [seq, reverse_complement(seq)])
+        expect(
+          names(detect_features(create_record({ seq: s, topology: 'linear' }))),
+          name,
+        ).toContain(name);
+    }
+    for (const [i, name] of [
+      'Nucleoplasmin NLS',
+      'SpyTag003',
+      'Igκ signal peptide',
+      'pelB leader',
+      'OmpA leader',
+    ].entries()) {
+      const peptide = LIBRARY.motifs.find((m) => m.name === name).peptide;
+      const seq = `${background(300, 560 + i)}ATG${back_translate(peptide, 570 + i)}TAA${background(300, 580 + i)}`;
+      expect(names(detect_features(create_record({ seq, topology: 'linear' }))), name).toContain(
+        name,
+      );
+    }
+  }, 30_000);
 });
