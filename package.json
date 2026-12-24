@@ -1,6 +1,6 @@
 {
   "name": "fivethree",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Embeddable DNA sequence viewer as a single-file <fivethree-view> web component: linear, sequence and circular views. No dependencies.",
   "type": "module",
   "main": "dist/fivethree.cjs",

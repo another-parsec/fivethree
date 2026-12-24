@@ -42,8 +42,6 @@ themes, or drop your own files) · [npm](https://www.npmjs.com/package/fivethree
 
 ## Quick start
 
-> CDN links and `npm install fivethree` apply once published to npm. To run locally from GitHub, see [Development](#development).
-
 ```html
 <script src="https://unpkg.com/fivethree"></script>
 

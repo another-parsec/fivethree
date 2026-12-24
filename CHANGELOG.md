@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
+### Fixed
+
+- Dark-mode protease cut styling and deduplication of contained in-frame translations
+
+### Changed
+
+- Refactored `README.md` for clearer high-level overview and details separation
+- Expanded the live demo page (`examples/index.html`) with a blank drop zone, preloaded samples, interactive playground, and API reference
+
+## [0.1.0]
+
 ### Added
 
 - Embeddable `<fivethree-view>` web component with Shadow DOM isolation and zero runtime dependencies
