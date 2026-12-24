@@ -1,4 +1,5 @@
 dist
+site
 node_modules
 test/fixtures
 package-lock.json

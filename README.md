@@ -8,6 +8,8 @@ types, auto-annotation, 74 restriction enzymes (with double-stranded cut-preview
 scoped scanning above 250 kb), translation/ORFs (with codon tooltips and protease cut markers),
 primer Tm, feature context menus, IUPAC/peptide search, layers, and numeric data tracks.
 
+[Live demo](https://another-parsec.github.io/fivethree/) · [npm](https://www.npmjs.com/package/fivethree)
+
 ![Circular view of pEGFP-N1](docs/screenshot-circular.png)
 
 - **DNA only:** standalone protein FASTA / amino-acid files are not supported (protein appears as
@@ -496,14 +498,16 @@ Requires Node.js 20 or newer (CI uses 22).
 ```sh
 npm install
 npm run build       # dist/ (ESM, CJS, IIFE, CSS) and examples/samples.js
+npm run pages       # build, then assemble site/ for GitHub Pages
 npm test            # vitest
 npm run lint        # eslint + prettier --check
 npm run format      # prettier --write
 npm run dev         # rebuild dist/ on change (no HTTP server)
 ```
 
-`dist/` and `examples/samples.js` are build output and are not committed. After `npm run build`,
-open `examples/index.html`. Serve the repo root if the browser blocks local scripts.
+`dist/`, `examples/samples.js`, and `site/` are build output and are not committed. After
+`npm run build`, open `examples/index.html`. Serve the repo root if the browser blocks local
+scripts. Pushes to `main` deploy `site/` to [GitHub Pages](https://another-parsec.github.io/fivethree/).
 
 Architecture & contributor guide: [ARCHITECTURE.md](ARCHITECTURE.md). See also
 [CONTRIBUTING.md](CONTRIBUTING.md).

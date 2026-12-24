@@ -13,7 +13,7 @@ npm test
 npm run lint
 ```
 
-Open `examples/index.html` over a local HTTP server (or directly in a browser) after `npm run build` to try the viewer with preloaded plasmids. Use `npm run dev` to rebuild on changes.
+Open `examples/index.html` over a local HTTP server (or directly in a browser) after `npm run build` to try the viewer with preloaded plasmids. Use `npm run dev` to rebuild on changes. The same example is deployed to [GitHub Pages](https://another-parsec.github.io/fivethree/) from `main`.
 
 ## Project structure
 

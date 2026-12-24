@@ -43,6 +43,7 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
+    "pages": "npm run build && node scripts/pages.js",
     "dev": "node scripts/build.js --watch",
     "prepublishOnly": "npm run build",
     "test": "vitest run",
@@ -54,7 +55,7 @@
     "type": "git",
     "url": "git+https://github.com/another-parsec/fivethree.git"
   },
-  "homepage": "https://github.com/another-parsec/fivethree#readme",
+  "homepage": "https://another-parsec.github.io/fivethree",
   "bugs": {
     "url": "https://github.com/another-parsec/fivethree/issues"
   },
