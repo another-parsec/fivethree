@@ -1140,6 +1140,17 @@ export class LinearView {
         z,
       );
     if (seq_height) body += this.bases_markup(seq, b0, b1, z, x_of, seq_top, strand_h);
+    else if (layers_above_h || tracks_above_h || above_count || below_count) {
+      // Subtle DNA axis when zoomed out past strip zoom so above-layers, primers, and junction
+      // leaders visually land on the sequence track.
+      body += svg_string('line', {
+        class: 'f3-lin-backbone',
+        x1: Math.max(x0, x_of(0)),
+        x2: Math.min(x1, x_of(n)),
+        y1: seq_top,
+        y2: seq_top,
+      });
+    }
     // The letters are drawn later, on top of the cut line.
     let codon_labels = '';
     if (show_codons) {

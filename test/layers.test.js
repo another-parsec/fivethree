@@ -359,4 +359,69 @@ describe('layers on the viewer', () => {
     expect(clicked).toEqual(['region', 'junction']);
     expect(events.every((ev) => ev instanceof Event)).toBe(true);
   });
+
+  it('orients bracket ticks and labels toward the sequence for above and below layers', async () => {
+    const el = await load();
+    el.add_layer({ id: 'over', placement: 'above' });
+    el.add_layer({ id: 'under', placement: 'below' });
+    const above = el.add_annotation('over', { kind: 'bracket', start: 10, end: 50, text: 'top' });
+    const below = el.add_annotation('under', {
+      kind: 'bracket',
+      start: 10,
+      end: 50,
+      text: 'bottom',
+    });
+    await settle(80);
+    const parse_bracket = (id) => {
+      const g = el.shadowRoot.querySelector(`[data-aid="${id}"]`);
+      const d = g.querySelector('.f3-layer-line').getAttribute('d');
+      // M{left},{tick_y}V{line_y}H{right}V{tick_y}
+      const [, tick_y, line_y] = d.match(/^M[^,]+,([\d.]+)V([\d.]+)H/).map(Number);
+      const text_y = Number(g.querySelector('.f3-layer-text').getAttribute('y'));
+      return { tick_y, line_y, text_y };
+    };
+    const top_b = parse_bracket(above.id);
+    // Above the sequence: ticks point down toward the sequence, label sits above the rule.
+    expect(top_b.tick_y).toBeGreaterThan(top_b.line_y);
+    expect(top_b.text_y).toBeLessThan(top_b.line_y);
+    const bot_b = parse_bracket(below.id);
+    // Below the features: ticks point up toward the features, label sits below the rule.
+    expect(bot_b.tick_y).toBeLessThan(bot_b.line_y);
+    expect(bot_b.text_y).toBeGreaterThan(bot_b.line_y);
+  });
+
+  it('packs overlapping annotations by kind (junction nearest sequence, bracket outermost) and keeps junction leaders when zoomed out', async () => {
+    const el = await load('ACGT'.repeat(500));
+    el.add_layer({ id: 'domains', placement: 'above' });
+    const region = el.add_annotation('domains', {
+      kind: 'region',
+      start: 100,
+      end: 800,
+      text: 'Reporter cassette',
+    });
+    const bracket = el.add_annotation('domains', {
+      kind: 'bracket',
+      start: 200,
+      end: 900,
+      text: 'EGFP ORF',
+    });
+    const junction = el.add_annotation('domains', {
+      kind: 'junction',
+      after: 199,
+      text: 'Start',
+    });
+    el.set_zoom(0.5); // zoomed out past strip zoom (seq_height === 0)
+    await settle(80);
+    const hit_y = (id) =>
+      Number(el.shadowRoot.querySelector(`[data-aid="${id}"] .f3-layer-hit`).getAttribute('y'));
+    // In an above layer, larger y is closer to the sequence: bracket < region < junction.
+    expect(hit_y(bracket.id)).toBeLessThan(hit_y(region.id));
+    expect(hit_y(region.id)).toBeLessThan(hit_y(junction.id));
+    // Zoomed-out junction still draws its dashed leader down to the zoomed-out sequence backbone.
+    const leader = el.shadowRoot.querySelector(`[data-aid="${junction.id}"] .f3-layer-leader`);
+    const backbone = el.shadowRoot.querySelector('.f3-lin-backbone');
+    expect(leader).toBeTruthy();
+    expect(backbone).toBeTruthy();
+    expect(Number(leader.getAttribute('y2'))).toBeCloseTo(Number(backbone.getAttribute('y1')));
+  });
 });

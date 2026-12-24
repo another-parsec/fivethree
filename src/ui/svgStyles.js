@@ -15,6 +15,7 @@ export const SVG_CSS = `
 .f3-svg-origin-flag { fill: var(--fivethree-muted); stroke: none; }
 .f3-svg-origin-text { font-family: var(--fivethree-mono); font-size: 10px; font-weight: 600; fill: var(--fivethree-muted); text-anchor: middle; }
 .f3-svg-backbone { fill: none; stroke: var(--fivethree-border-strong); stroke-width: 3; }
+.f3-lin-backbone { fill: none; stroke: var(--fivethree-border-strong); stroke-width: 1; opacity: 0.6; pointer-events: none; }
 .f3-svg-bar, .f3-svg-arc {
   /* Transparent by default. A host can set --fivethree-feature-border (and -width).
      Light gray is only the hairline on a fill too close to the page to see. */

@@ -29,6 +29,8 @@ const MIN_SHORT_CHARS = 3;
 const CHAR_WIDTH = 6.4;
 const DEFAULT_COLOR = '#6f7fe0';
 const HIT_WIDTH = 10; // px a junction can be hovered or clicked across
+/** Packing priority within a layer: lower sits nearer the sequence (lane 0). */
+const KIND_PRIORITY = { junction: 0, region: 1, label: 2, bracket: 2 };
 /** Room around the window (px) in which marks are still laid out, so they do not pop in. */
 const WINDOW_MARGIN = 300;
 
@@ -176,7 +178,7 @@ export function plan_layers(
         continue;
       }
       items.push(item);
-      pack_items.push({ id: item.id, spans });
+      pack_items.push({ id: item.id, spans, priority: KIND_PRIORITY[item.kind] ?? 1 });
     }
     const {
       tops: lanes,
@@ -289,31 +291,37 @@ export function layer_markup(plan, top, ctx) {
           escape_html(item.text),
         );
       }
-      // Through the sequence: between the two letters, on the strand(s) it touches.
-      if (over && seq.height > 0) {
-        const strand = item.strand ?? 'both';
-        const from = y + (over ? 17 : 4);
-        parts += svg_string('line', {
-          class: 'f3-layer-leader',
-          x1: x,
-          x2: x,
-          y1: from,
-          y2: seq.top,
-          style: `stroke:${color}`,
-        });
-        const [a, b] = {
-          top: [seq.top, seq.top + seq.strand_h],
-          bottom: [seq.top + seq.strand_h, seq.top + 2 * seq.strand_h],
-          both: [seq.top, seq.top + 2 * seq.strand_h],
-        }[strand];
-        parts += svg_string('line', {
-          class: 'f3-layer-through',
-          x1: x,
-          x2: x,
-          y1: a,
-          y2: b,
-          style: `stroke:${color}`,
-        });
+      // Leader down to the sequence (always shown for `above` marks, even when zoomed out past
+      // base/strip zoom so the junction stays anchored to its coordinate on the track).
+      if (over) {
+        const from = y + 17;
+        if (seq.top > from) {
+          parts += svg_string('line', {
+            class: 'f3-layer-leader',
+            x1: x,
+            x2: x,
+            y1: from,
+            y2: seq.top,
+            style: `stroke:${color}`,
+          });
+        }
+        // Through the sequence: between the two letters, on the strand(s) it touches.
+        if (seq.height > 0) {
+          const strand = item.strand ?? 'both';
+          const [a, b] = {
+            top: [seq.top, seq.top + seq.strand_h],
+            bottom: [seq.top + seq.strand_h, seq.top + 2 * seq.strand_h],
+            both: [seq.top, seq.top + 2 * seq.strand_h],
+          }[strand];
+          parts += svg_string('line', {
+            class: 'f3-layer-through',
+            x1: x,
+            x2: x,
+            y1: a,
+            y2: b,
+            style: `stroke:${color}`,
+          });
+        }
       }
     } else {
       item.segments.forEach((seg, i) => {
@@ -367,18 +375,24 @@ export function layer_markup(plan, top, ctx) {
             );
           }
         } else {
-          // bracket: a line with a tick at each end; label: just the line under the text
-          const line_y = y + lane_h - 5;
+          // bracket: a line with ticks pointing toward the sequence; label: rule facing the
+          // sequence with the text on the outer side.
+          const line_y = over ? y + lane_h - 6 : y + 6;
           const ticks = item.kind === 'bracket' ? 4 : 0;
+          const tick_y = over ? line_y + ticks : line_y - ticks;
           parts += svg_string('path', {
             class: 'f3-layer-line',
-            d: `M${left},${line_y - ticks}V${line_y}H${left + w}V${line_y - ticks}`,
+            d: `M${left},${tick_y}V${line_y}H${left + w}V${tick_y}`,
             style: `stroke:${color}`,
           });
           if (i === 0 && item.text) {
             parts += svg_string(
               'text',
-              { class: 'f3-layer-text f3-layer-text-mid', x: mid, y: y + 11 },
+              {
+                class: 'f3-layer-text f3-layer-text-mid',
+                x: mid,
+                y: over ? y + 11 : y + lane_h - 4,
+              },
               escape_html(item.text),
             );
           }
