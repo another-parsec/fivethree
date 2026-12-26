@@ -582,7 +582,7 @@
             tags: ['toolbar_items', 'readonly', 'selection.end'],
             code: `<fivethree-view
   id="repo-viewer"
-  src="pACYC184.gb"
+  src="pUC19.gb"
   view="circular"
   readonly
   panel="false"
@@ -608,13 +608,13 @@
                 <div class="mock-catalog">
                   <div class="mock-catalog-head">
                     <div class="mock-catalog-title">
-                      <strong>pACYC184</strong>
-                      <span class="mock-catalog-id">#PLM-0184</span>
+                      <strong>pUC19</strong>
+                      <span class="mock-catalog-id">#PLM-0019</span>
                     </div>
                     <div class="mock-catalog-meta">
-                      <span><strong>Resistance:</strong> CmR / TetR</span>
-                      <span><strong>Origin:</strong> p15A (low copy)</span>
-                      <span><strong>Size:</strong> 4,245 bp</span>
+                      <span><strong>Resistance:</strong> AmpR</span>
+                      <span><strong>Origin:</strong> pMB1 (high copy)</span>
+                      <span><strong>Size:</strong> 2,686 bp</span>
                     </div>
                   </div>
                   <fivethree-view view="circular" readonly panel="false" feature-list="false"></fivethree-view>
@@ -638,7 +638,7 @@
                   : '—';
                 selEl.textContent = `Selected ${s.start}..${s.end} · ${s.length} bp · GC ${gc}%`;
               });
-              const sample = samples['pACYC184'];
+              const sample = samples['pUC19'];
               el.load(sample.text, { file_name: sample.file });
               return el;
             },
