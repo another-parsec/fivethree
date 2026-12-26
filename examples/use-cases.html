@@ -665,7 +665,7 @@
 
   el.addEventListener('load', () => {
     const sites = el.get_sites();
-    console.log(sites.map((s) => \`\${s.name} @ \${s.cut}\`));
+    console.log(sites.map((s) => \`\${s.enzyme} @ \${s.start + 1}\`));
   });
 <\/script>`,
             mount(container, themeMode) {
@@ -701,9 +701,9 @@
                   const chip = document.createElement('button');
                   chip.type = 'button';
                   chip.className = 'mock-site-chip';
-                  const pos = (s.start ?? s.cut ?? 0) + 1;
-                  const end = Math.max(pos, s.end ?? pos);
-                  chip.textContent = `${s.name} (${pos})`;
+                  const pos = s.start + 1;
+                  const end = s.start + (s.length || 1);
+                  chip.textContent = `${s.enzyme} (${pos})`;
                   chip.addEventListener('click', () => el.select(pos, end));
                   stripEl.append(chip);
                 }
