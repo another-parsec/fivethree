@@ -4,10 +4,11 @@
  * @module ui/viewer
  */
 import { $ } from './mini.js';
-import { dedupe_features, without_duplicates } from '../core/dedupe.js';
+import { dedupe_features, feature_content_key, without_duplicates } from '../core/dedupe.js';
 import { parse } from '../core/parsers/index.js';
 import { find_feature, sequence_features, visible_features } from '../core/featureFilter.js';
 import {
+  annotation_content_key,
   annotation_detail,
   create_annotation,
   create_layer,
@@ -55,11 +56,12 @@ import { format_bp, format_range } from './format.js';
 import { create_icons } from './icons.js';
 import { LinearView, ZOOM_STEP, zoom_limits } from './linearView.js';
 import {
+  DEFAULT_MESSAGES,
+  DEFAULT_OPTIONS,
   UI_PARTS,
   VIEWS,
   clamp_strand_gap,
   clamp_feature_height,
-  DEFAULT_OPTIONS,
   merge_options,
   normalize_rotation,
   normalize_toolbar_items,
@@ -87,6 +89,10 @@ const VIEW_CLASSES = {
 };
 const JUMP_BASES = 10;
 const COMPACT_WIDTH = 720;
+// Below this `.f3-views` width the bottom-right navigator would collide with the Download button
+// (or overhang the left panel), so it flips into a vertical column along the right edge.
+const NAV_VERTICAL_WIDTH = 360;
+const NAV_SHORT_HEIGHT = 320;
 
 /** Parse `;base64` and optional `;name=` / `;filename=` parameters from a `data:` URI header. */
 function parse_data_meta(header) {
@@ -147,6 +153,13 @@ export class Viewer {
     this.$element = $element;
     this.options = merge_options(options);
     this.icon = create_icons(this.options.icons);
+    this.messages = { ...DEFAULT_MESSAGES, ...this.options.messages };
+    this.msg = (key, fallback) => {
+      const value = this.messages[key];
+      return value !== undefined && value !== null
+        ? value
+        : (fallback ?? DEFAULT_MESSAGES[key] ?? '');
+    };
     this.keymap = build_keymap(this.options.shortcuts);
     /** Lets `feature.name = ...` on a handed-out feature reach `update_feature`. */
     this.feature_hooks = {
@@ -300,6 +313,7 @@ export class Viewer {
     const common = {
       $root: this.$root,
       icon: this.icon,
+      msg: this.msg,
       keymap: this.keymap,
       actions: this.actions,
       store: this.store,
@@ -318,6 +332,7 @@ export class Viewer {
     this.panel = create_panel({
       $parent: this.$main,
       icon: this.icon,
+      msg: this.msg,
       actions: this.actions,
       feature_colors: this.options.feature_colors,
     });
@@ -326,6 +341,7 @@ export class Viewer {
       this.feature_list = create_feature_list_panel({
         $parent: this.$main,
         icon: this.icon,
+        msg: this.msg,
         actions: this.actions,
         feature_colors: this.options.feature_colors,
       });
@@ -565,6 +581,8 @@ export class Viewer {
       const width = Math.round(this.$views[0].clientWidth);
       const height = Math.round(this.$views[0].clientHeight);
       this.$root.toggleClass('f3-compact', this.$root[0].clientWidth < COMPACT_WIDTH);
+      this.$views.toggleClass('f3-nav-vertical', width > 0 && width < NAV_VERTICAL_WIDTH);
+      this.$views.toggleClass('f3-nav-short', height > 0 && height < NAV_SHORT_HEIGHT);
       this.store.set({
         width,
         height,
@@ -989,8 +1007,15 @@ export class Viewer {
     const length = record.seq.length;
     const circular = record.topology === 'circular';
     const taken = new Set([...record.features, ...this.store.state.auto_features].map((f) => f.id));
+    const by_key = new Map();
+    for (const existing of file_features) {
+      if (this.residue_specs.has(existing.id)) continue;
+      const key = feature_content_key(existing);
+      if (!by_key.has(key)) by_key.set(key, existing);
+    }
     const sources = new Map();
-    const created = (Array.isArray(specs) ? specs : [specs]).map((spec) => {
+    const created = [];
+    const results = (Array.isArray(specs) ? specs : [specs]).map((spec) => {
       const {
         start,
         end,
@@ -1038,22 +1063,30 @@ export class Viewer {
         segments: pieces,
         circular,
       });
+      const has_residue_color = is_color_source(color) || is_color_source(codon_color);
+      const key = !has_residue_color && rest.id === undefined ? feature_content_key(feature) : null;
+      if (key && by_key.has(key)) return by_key.get(key);
       taken.add(feature.id);
+      if (key) by_key.set(key, feature);
       if (is_color_source(color)) sources.set(feature.id, { color });
       if (is_color_source(codon_color)) {
         sources.set(feature.id, { ...sources.get(feature.id), codon_color });
       }
+      created.push(feature);
       return feature;
     });
-    if (!created.length) return [];
-    const next_record = { ...record, features: [...record.features, ...created] };
-    if (this.orfs_for) this.orfs_for = { ...this.orfs_for, record: next_record };
-    for (const [id, source] of sources) this.residue_specs.set(id, source);
-    this.apply_features({ record: next_record, file_features: [...file_features, ...created] });
+    if (created.length) {
+      const next_record = { ...record, features: [...record.features, ...created] };
+      if (this.orfs_for) this.orfs_for = { ...this.orfs_for, record: next_record };
+      for (const [id, source] of sources) this.residue_specs.set(id, source);
+      this.apply_features({ record: next_record, file_features: [...file_features, ...created] });
+      const added = created.map(
+        (f) => this.store.state.file_features.find((x) => x.id === f.id) ?? f,
+      );
+      this.emit('feature.add', { features: added });
+    }
     // Return the objects the viewer now holds, so they carry range, sequences and meta.
-    const out = created.map((f) => this.store.state.file_features.find((x) => x.id === f.id) ?? f);
-    this.emit('feature.add', { features: out });
-    return out;
+    return results.map((f) => this.store.state.file_features.find((x) => x.id === f.id) ?? f);
   }
 
   /**
@@ -1315,28 +1348,41 @@ export class Viewer {
   add_annotations(layer_id, specs) {
     const { record, layers } = this.store.state;
     if (!record) throw new Error('add_annotation: load a record first');
-    let layer = layers.find((l) => l.id === layer_id);
-    if (!layer) layer = create_layer({ id: layer_id }, 'add_annotation');
+    const existed = layers.find((l) => l.id === layer_id);
+    const layer = existed ?? create_layer({ id: layer_id }, 'add_annotation');
     const taken = new Set(layers.flatMap((l) => l.items.map((i) => i.id)));
+    const by_key = new Map();
+    for (const existing of layer.items) {
+      const key = annotation_content_key(existing);
+      if (!by_key.has(key)) by_key.set(key, existing);
+    }
     const context = {
       length: record.seq.length,
       circular: record.topology === 'circular',
       feature: (id) => find_feature(this.store.state, id),
     };
-    const created = (Array.isArray(specs) ? specs : [specs]).map((spec) => {
+    const created = [];
+    const results = (Array.isArray(specs) ? specs : [specs]).map((spec) => {
       const item = create_annotation(spec, context, layer.id, taken, 'add_annotation');
+      const key = spec?.id === undefined ? annotation_content_key(item) : null;
+      if (key && by_key.has(key)) return by_key.get(key);
       taken.add(item.id);
+      if (key) by_key.set(key, item);
+      created.push(item);
       return item;
     });
-    const next = { ...layer, items: [...layer.items, ...created] };
-    this.store.set({ layers: [...layers.filter((l) => l.id !== layer.id), next] });
-    const out = created.map((item) => annotation_detail(item, record.seq.length));
-    this.emit('layer.change', {
-      layer: layer_detail(next, record.seq.length),
-      change: 'add',
-      annotations: out,
-    });
-    return out;
+    if (created.length || !existed) {
+      const next = { ...layer, items: [...layer.items, ...created] };
+      this.store.set({ layers: [...layers.filter((l) => l.id !== layer.id), next] });
+      if (created.length) {
+        this.emit('layer.change', {
+          layer: layer_detail(next, record.seq.length),
+          change: 'add',
+          annotations: created.map((item) => annotation_detail(item, record.seq.length)),
+        });
+      }
+    }
+    return results.map((item) => annotation_detail(item, record.seq.length));
   }
 
   /** Change an annotation: `text`, `color`, `detail`, `glyph`, `strand`, or a new position. */
@@ -1497,6 +1543,29 @@ export class Viewer {
       show_open_button: this.options.show_open_button && !this.options.readonly,
       drop_files: this.accepts_drops(),
     });
+  }
+
+  /** Replace placeholder and empty-state copy live. Passing `null`/`undefined` resets a key. */
+  set_messages(overrides) {
+    const next = { ...DEFAULT_MESSAGES };
+    if (overrides && typeof overrides === 'object') {
+      for (const [key, value] of Object.entries(overrides)) {
+        if (value === undefined || value === null) next[key] = DEFAULT_MESSAGES[key];
+        else next[key] = String(value);
+      }
+    }
+    this.options.messages = overrides && typeof overrides === 'object' ? { ...overrides } : {};
+    this.messages = next;
+    const state = this.store.state;
+    this.overlays?.update(state);
+    this.search_bar?.update(state);
+    this.panel?.refresh();
+    this.feature_list?.refresh();
+  }
+
+  /** Current resolved placeholder and empty-state messages. */
+  get_messages() {
+    return { ...this.messages };
   }
 
   /** Arrange the toolbar live: see `toolbar_items`. `null` restores the default layout. */

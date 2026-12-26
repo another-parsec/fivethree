@@ -505,4 +505,19 @@ describe('layers on the viewer', () => {
     // Anchored mark came first in the list.
     expect(sec.querySelector('[data-aid]').getAttribute('data-aid')).toBe(anchored.id);
   });
+
+  it('deduplicates exact duplicate annotations idempotently within a layer', async () => {
+    const el = await load();
+    const changes = [];
+    el.addEventListener('layer.change', (e) => changes.push(e.detail));
+    const first = el.add_annotation('notes', { start: 10, end: 25, text: 'Motif', color: '#e11' });
+    const again = el.add_annotation('notes', { start: 10, end: 25, text: 'Motif', color: '#e11' });
+    expect(again.id).toBe(first.id);
+    expect(changes).toHaveLength(1);
+    expect(el.get_layers().find((l) => l.id === 'notes').items).toHaveLength(1);
+    // A distinct annotation on the same bases is still added.
+    const other = el.add_annotation('notes', { start: 10, end: 25, text: 'Other', color: '#e11' });
+    expect(other.id).not.toBe(first.id);
+    expect(el.get_layers().find((l) => l.id === 'notes').items).toHaveLength(2);
+  });
 });

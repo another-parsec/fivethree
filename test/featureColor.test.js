@@ -100,6 +100,17 @@ describe('infer_category', () => {
       }),
     ).toBeUndefined();
   });
+  it('recognizes peptide tags and linkers from file features without catching DNA polylinkers', () => {
+    for (const name of ['6xHis tag', 'Strep-tag II', '3xFLAG', 'HA tag', 'c-Myc', 'SpyTag']) {
+      expect(infer_category({ type: 'misc_feature', name }), name).toBe('tag');
+    }
+    for (const name of ['(G4S)2 linker', 'GS linker', 'flexible linker']) {
+      expect(infer_category({ type: 'misc_feature', name }), name).toBe('linker');
+    }
+    expect(infer_category({ type: 'misc_feature', name: 'pUC polylinker' })).toBeUndefined();
+    expect(infer_category({ type: 'CDS', name: 'His-TEV-EGFP-3C-Strep' })).toBeUndefined();
+    expect(infer_category({ type: 'promoter', name: 'T7 promoter' })).toBeUndefined();
+  });
 });
 describe('feature colors', () => {
   it('uses a color stored in the file', () => {

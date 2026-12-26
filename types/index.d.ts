@@ -38,6 +38,31 @@ export interface OrfOptions {
   strands?: 'both' | 'forward' | 'reverse';
 }
 
+/** Customizable placeholder and empty-state copy throughout the viewer. */
+export interface ViewerMessages {
+  empty_title: string;
+  empty_readonly: string;
+  empty_hint: string;
+  open_button: string;
+  loading: string;
+  error_title: string;
+  retry_button: string;
+  search_dna: string;
+  search_protein: string;
+  search_features: string;
+  search_primers: string;
+  search_orfs: string;
+  search_enzymes: string;
+  no_features: string;
+  no_primers: string;
+  no_orfs: string | null;
+  no_matches: string;
+  no_selection_protein: string;
+  dna_only_feature: string;
+  short_selection_protein: string;
+  restriction_not_translated: string;
+}
+
 /** Every `<fivethree-view>` option; the same names work as attributes (kebab-case) and properties. */
 export interface ViewerOptions {
   view: ViewName;
@@ -59,6 +84,8 @@ export interface ViewerOptions {
   shortcuts: Record<string, string | string[] | false> | false;
   /** CSS class overrides for toolbar icons (defaults use inline SVG masks). */
   icons: Record<string, string>;
+  /** Custom placeholder and empty-state copy throughout the viewer. */
+  messages: Partial<ViewerMessages>;
   use_file_colors: boolean;
   feature_colors: Record<string, string>;
   bases_per_line: 'auto' | number;
@@ -495,8 +522,9 @@ export interface FivethreeEventMap {
   'annotation.click': CustomEvent<{ annotation: ViewerAnnotation; event: Event | null }>;
   'track.change': CustomEvent<{ track: ViewerTrack; change: 'add' | 'update' | 'remove' }>;
   'restriction.change': CustomEvent<
-    Required<Omit<RestrictionOptions, 'filter' | 'custom'>> & {
+    Required<Omit<RestrictionOptions, 'filter' | 'enzymes' | 'custom'>> & {
       filter: NonNullable<RestrictionOptions['filter']> | 'custom';
+      enzymes: string[];
       custom: CustomEnzyme[];
     }
   >;
@@ -610,7 +638,7 @@ export interface FivethreeView extends ViewerOptions {
   get_features_by_type(type: string | RegExp | (string | RegExp)[]): ViewerFeature[];
   get_features_by_name(name: string | RegExp | (string | RegExp)[]): ViewerFeature[];
   get_features_by_category(category: string | RegExp | (string | RegExp)[]): ViewerFeature[];
-  /** Add a feature to the sequence (lists, downloads, and draws unless hidden). On a circular record `end < start` wraps the origin. A `find` hit or `f.range` may be spread in. */
+  /** Add a feature to the sequence (lists, downloads, and draws unless hidden). On a circular record `end < start` wraps the origin. A `find` hit or `f.range` may be spread in. Idempotent for exact duplicates when `id` (and per-residue color sources) are omitted. */
   add_feature(spec: NewFeature): ViewerFeature;
   add_features(specs: NewFeature[]): ViewerFeature[];
   /** Change a feature on the sequence (drawn or not); returns it, or `null` for an unknown id. */
@@ -624,7 +652,7 @@ export interface FivethreeView extends ViewerOptions {
   set_layer_visibility(id: string, visible: boolean): boolean;
   /** Every layer in drawing order, with its annotations in 1-based terms. */
   get_layers(): ViewerLayer[];
-  /** Add a mark to a layer (created if needed). 1-based like `add_feature`. */
+  /** Add a mark to a layer (created if needed). 1-based like `add_feature`. Idempotent for exact duplicates within the layer when `id` is omitted. */
   add_annotation(layer_id: string, spec: NewAnnotation): ViewerAnnotation;
   add_annotations(layer_id: string, specs: NewAnnotation[]): ViewerAnnotation[];
   /** Change an annotation (text, color, detail, glyph, strand, or a new position); `null` for an unknown id. */
@@ -641,7 +669,7 @@ export interface FivethreeView extends ViewerOptions {
   get_tracks(): ViewerTrack[];
   set_feature_visibility(options: Partial<FeatureVisibility>): void;
   get_feature_visibility(): FeatureVisibility;
-  /** Run auto-annotation again. Options (such as `{ extra }`) replace `options.annotate` first. Settings live on `el.options.annotate`, not on this method. */
+  /** Run auto-annotation again. Options (such as `{ extra }`) replace `annotate_options` first. Settings live on `el.annotate_options` (also accepted as `annotate` in `el.options`), not on this method. */
   annotate(options?: DetectOptions): Promise<void>;
 
   // Display
@@ -716,6 +744,10 @@ export interface FivethreeView extends ViewerOptions {
   set_shortcuts(overrides: Record<string, string | string[] | false> | false): void;
   /** The keymap in effect (action -> combo or combos); disabled actions are absent. */
   get_shortcuts(): Record<string, string | string[]>;
+  /** Override placeholder and empty-state messages live; `{}` restores defaults, and `null`/`undefined` resets individual keys. */
+  set_messages(overrides: Partial<{ [K in keyof ViewerMessages]: string | null }>): void;
+  /** Resolved placeholder and empty-state messages currently in effect. */
+  get_messages(): ViewerMessages;
   /** Turn `readonly` on or off, live. */
   set_readonly(readonly: boolean): void;
   get_readonly(): boolean;

@@ -159,7 +159,8 @@ function description_hit(feature, query) {
  * @param {any} deps.actions
  * @param {Record<string, string>} deps.feature_colors
  */
-export function create_feature_list_panel({ $parent, icon, actions, feature_colors }) {
+export function create_feature_list_panel({ $parent, icon, actions, feature_colors, msg }) {
+  const text = (key, fallback) => (msg ? msg(key, fallback) : fallback);
   // The viewer's enzymes (built-in plus its custom ones), looked up by name for each site's facts.
   let ENZYME_BY_NAME = DEFAULT_ENZYME_BY_NAME;
   let enzyme_source = ENZYMES;
@@ -225,7 +226,7 @@ export function create_feature_list_panel({ $parent, icon, actions, feature_colo
     </label>
     <div class="f3-feature-list-search">
       <i class="${icon('search')}" aria-hidden="true"></i>
-      <input type="text" data-role="query" placeholder="Search features" aria-label="Search features" autocomplete="off" spellcheck="false" />
+      <input type="text" data-role="query" placeholder="${escape_html(text('search_features', 'Search features'))}" aria-label="${escape_html(text('search_features', 'Search features'))}" autocomplete="off" spellcheck="false" />
       <span class="f3-feature-list-matches" data-role="matches" aria-live="polite" hidden></span>
       <button type="button" class="f3-feature-list-clear" data-action="clear-query" aria-label="Clear search" title="Clear" hidden>
         <i class="${icon('clear')}" aria-hidden="true"></i>
@@ -465,11 +466,18 @@ export function create_feature_list_panel({ $parent, icon, actions, feature_colo
     orfs: 'ORFs',
     enzymes: 'Enzymes',
   };
-  const placeholders = {
-    features: 'Search features',
-    primers: 'Search primers',
-    orfs: 'Search ORFs',
-    enzymes: 'Search enzymes',
+  const placeholder_for = (t) =>
+    t === 'primers'
+      ? text('search_primers', 'Search primers')
+      : t === 'orfs'
+        ? text('search_orfs', 'Search ORFs')
+        : t === 'enzymes'
+          ? text('search_enzymes', 'Search enzymes')
+          : text('search_features', 'Search features');
+  const sync_placeholder = () => {
+    const label = placeholder_for(tab);
+    $query.attr('placeholder', label);
+    $query.attr('aria-label', label);
   };
   const $title = $panel.find('.f3-feature-list-head h3');
   const $orf_settings = $panel.find('[data-role="orf-settings"]');
@@ -544,8 +552,7 @@ export function create_feature_list_panel({ $parent, icon, actions, feature_colo
     $filter_wrap.prop('hidden', tab === 'primers' || tab === 'orfs');
     sync_filter_dot();
     close_menu();
-    $query.attr('placeholder', placeholders[tab]);
-    $query.attr('aria-label', placeholders[tab]);
+    sync_placeholder();
     $list.attr('aria-label', titles[tab]);
     if (latest) render(latest);
   });
@@ -1395,13 +1402,16 @@ export function create_feature_list_panel({ $parent, icon, actions, feature_colo
     show_count(filtered.length, pool.length, Boolean(q || kind_filter));
     const empty =
       tab === 'primers'
-        ? 'No primers in this record'
+        ? text('no_primers', 'No primers in this record')
         : tab === 'orfs'
-          ? `No open reading frames of ${format_number(state.orf_min_length)} aa or longer with the current settings`
-          : 'No features in this record';
+          ? text('no_orfs') ||
+            `No open reading frames of ${format_number(state.orf_min_length)} aa or longer with the current settings`
+          : text('no_features', 'No features in this record');
     sync_map_switch(state, typed);
     if (!filtered.length) {
-      show_note(q ? no_match(q) : kind_filter ? 'Nothing matches this filter' : empty);
+      show_note(
+        q ? no_match(q) : kind_filter ? text('no_matches', 'Nothing matches this filter') : empty,
+      );
       list_key = `${tab}\0${kind_filter}\0${q}`;
       return;
     }
@@ -1523,6 +1533,13 @@ export function create_feature_list_panel({ $parent, icon, actions, feature_colo
         return;
       }
       render(state);
+    },
+    refresh() {
+      sync_placeholder();
+      if (latest) {
+        list_key = '';
+        render(latest);
+      }
     },
     destroy() {
       $(document).off('click.fivethree_orf_settings');

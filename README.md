@@ -37,8 +37,8 @@ themes, or drop your own files) · [npm](https://www.npmjs.com/package/fivethree
 - **Interactive inspection:** Double-stranded cut-preview tooltips on restriction sites, codon
   tooltips and protease cut markers on coding translations, right-click feature context menus, an
   info panel, and keyboard shortcuts.
-- **Bundle size:** `dist/fivethree.min.js` is ~585 KB minified (~189 KB gzipped); `fivethree/core`
-  is ~153 KB unminified (~46 KB gzipped).
+- **Bundle size:** `dist/fivethree.min.js` is ~617 KB minified (~202 KB gzipped); `fivethree/core`
+  is ~166 KB unminified (~50 KB gzipped).
 
 ## Quick start
 
@@ -139,20 +139,21 @@ All options work as attributes, properties, or keys in `el.options`.
 
 ### Interface
 
-| Option                             | Default | Notes                                                                                                                                                                                                                                         |
-| ---------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toolbar`, `panel`, `feature_list` | `true`  | Show top toolbar, info panel, and feature list.                                                                                                                                                                                               |
-| `downloads`                        | `true`  | Show Download control (FASTA, GenBank, SVG, PNG).                                                                                                                                                                                             |
-| `show_open_button`                 | `true`  | Show "Choose file" in empty state.                                                                                                                                                                                                            |
-| `readonly`                         | `false` | Disables opening and dropping files. **Live.**                                                                                                                                                                                                |
-| `drop_files`                       | `true`  | Accept file drops (`readonly` also disables drops). **Live.**                                                                                                                                                                                 |
-| `selection_enabled`                | `true`  | Allow user selection (`select()` still works). **Live.**                                                                                                                                                                                      |
-| `rotation_enabled`                 | `true`  | Allow user Circular rotation (`set_rotation()` still works). **Live.**                                                                                                                                                                        |
-| `zoom_enabled`                     | `true`  | Allow user Linear zoom (`set_zoom()` still works). **Live.**                                                                                                                                                                                  |
-| `toolbar_items`                    | `null`  | Ordered toolbar parts (`record_info`, `view_switcher`, `search`, `download`, `panel_button`, `help`, `settings`, `spacer`). Unlisted parts are hidden. **Live.**                                                                              |
-| `ui`                               | `{}`    | Hide individual parts (`false`), or restrict `view_switcher` to a subset array. Parts: `toolbar`, all toolbar items, `feature_list_button`, `status_bar`, `zoom`, `rotation`, `strands`, `feature_tips`, `site_tips`, `record_tip`. **Live.** |
-| `shortcuts`                        | `{}`    | Shortcut overrides map or `false` to disable all. **Live.**                                                                                                                                                                                   |
-| `icons`                            | `{}`    | Override icon CSS classes by icon name.                                                                                                                                                                                                       |
+| Option                             | Default | Notes                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toolbar`, `panel`, `feature_list` | `true`  | Show top toolbar, info panel, and feature list.                                                                                                                                                                                                                                                                                                                                                                              |
+| `downloads`                        | `true`  | Show Download control (FASTA, GenBank, SVG, PNG).                                                                                                                                                                                                                                                                                                                                                                            |
+| `show_open_button`                 | `true`  | Show "Choose file" in empty state.                                                                                                                                                                                                                                                                                                                                                                                           |
+| `readonly`                         | `false` | Disables opening and dropping files. **Live.**                                                                                                                                                                                                                                                                                                                                                                               |
+| `drop_files`                       | `true`  | Accept file drops (`readonly` also disables drops). **Live.**                                                                                                                                                                                                                                                                                                                                                                |
+| `selection_enabled`                | `true`  | Allow user selection (`select()` still works). **Live.**                                                                                                                                                                                                                                                                                                                                                                     |
+| `rotation_enabled`                 | `true`  | Allow user Circular rotation (`set_rotation()` still works). **Live.**                                                                                                                                                                                                                                                                                                                                                       |
+| `zoom_enabled`                     | `true`  | Allow user Linear zoom (`set_zoom()` still works). **Live.**                                                                                                                                                                                                                                                                                                                                                                 |
+| `toolbar_items`                    | `null`  | Ordered toolbar parts (`record_info`, `view_switcher`, `search`, `download`, `panel_button`, `help`, `settings`, `spacer`). Unlisted parts are hidden. **Live.**                                                                                                                                                                                                                                                             |
+| `ui`                               | `{}`    | Hide individual parts (`false`), or restrict `view_switcher` to a subset array. Parts: `toolbar`, all toolbar items, `feature_list_button`, `status_bar`, `zoom`, `rotation`, `strands`, `feature_tips`, `site_tips`, `record_tip`. **Live.**                                                                                                                                                                                |
+| `shortcuts`                        | `{}`    | Shortcut overrides map or `false` to disable all. **Live.**                                                                                                                                                                                                                                                                                                                                                                  |
+| `icons`                            | `{}`    | Override icon CSS classes by icon name.                                                                                                                                                                                                                                                                                                                                                                                      |
+| `messages`                         | `{}`    | Custom placeholder and empty-state copy (`empty_title`, `empty_readonly`, `empty_hint`, `open_button`, `loading`, `error_title`, `retry_button`, `search_dna`, `search_protein`, `search_features`, `search_primers`, `search_orfs`, `search_enzymes`, `no_features`, `no_primers`, `no_orfs`, `no_matches`, `no_selection_protein`, `dna_only_feature`, `short_selection_protein`, `restriction_not_translated`). **Live.** |
 
 ### Display
 
@@ -210,28 +211,29 @@ Every option is a property on `<fivethree-view>`, plus: `el.record`, `el.feature
 
 ### Features, enzymes & ORFs
 
-| Method                                                            | Returns / Effect                                                                                   |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `get_features(query?)`                                            | All features on sequence (file + auto) with `.visible`. Also `get_features_by_type/name/category`. |
-| `get_feature(id)`                                                 | Single feature (on sequence or computed ORF) or `null`.                                            |
-| `add_feature(spec)` / `add_features(specs)`                       | Adds feature(s) to sequence; returns created feature(s).                                           |
-| `update_feature(id, patch)`                                       | Updates properties/position; returns updated feature or `null`.                                    |
-| `remove_feature(id)`                                              | Removes feature; returns `boolean`.                                                                |
-| `set_feature_visibility({ file, auto, hide, hide_ids })`          | Toggles feature visibility. Paired with `get_feature_visibility()`.                                |
-| `annotate(options?)`                                              | Promise. Re-runs auto-annotation (merges `options` into `annotate_options`).                       |
-| `get_sites()` / `get_orfs()`                                      | Currently drawn restriction sites / computed ORFs.                                                 |
-| `add_enzyme(spec)` / `add_enzymes(specs)` / `remove_enzyme(name)` | Manage custom restriction enzymes on top of built-ins.                                             |
+| Method                                                            | Returns / Effect                                                                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `get_features(query?)`                                            | All features on sequence (file + auto) with `.visible`. Also `get_features_by_type/name/category`.             |
+| `get_feature(id)`                                                 | Single feature (on sequence or computed ORF) or `null`.                                                        |
+| `add_feature(spec)` / `add_features(specs)`                       | Adds feature(s) to sequence; returns created feature(s). Idempotent for exact duplicates when `id` is omitted. |
+| `update_feature(id, patch)`                                       | Updates properties/position; returns updated feature or `null`.                                                |
+| `remove_feature(id)`                                              | Removes feature; returns `boolean`.                                                                            |
+| `set_feature_visibility({ file, auto, hide, hide_ids })`          | Toggles feature visibility. Paired with `get_feature_visibility()`.                                            |
+| `annotate(options?)`                                              | Promise. Re-runs auto-annotation (merges `options` into `annotate_options`).                                   |
+| `get_sites()` / `get_orfs()`                                      | Currently drawn restriction sites / computed ORFs.                                                             |
+| `add_enzyme(spec)` / `add_enzymes(specs)` / `remove_enzyme(name)` | Manage custom restriction enzymes on top of built-ins.                                                         |
 
 ### Layers, tracks & live setters
 
 - **Layers:** `add_layer`, `remove_layer`, `set_layer_visibility`, `get_layers`, `add_annotation`,
-  `add_annotations`, `update_annotation`, `remove_annotation`.
+  `add_annotations` (idempotent for exact duplicates within a layer when `id` is omitted),
+  `update_annotation`, `remove_annotation`.
 - **Tracks:** `add_track`, `update_track`, `remove_track`, `set_track_visibility`, `get_tracks`.
 - **Live setters** (each paired with `get_<name>()`): `set_view`, `set_theme`, `set_background`,
   `set_selection_color`, `set_ui`, `set_toolbar_items`, `set_feature_height`, `set_zoom` (`null`
   fits), `set_min_zoom`, `set_max_zoom`, `set_infinite`, `set_selection_enabled`,
   `set_rotation_enabled`, `set_zoom_enabled`, `set_rotation`, `set_translations`, `set_complement`,
-  `set_strand_gap`, `set_shortcuts`, `set_readonly`, `set_drop_files`, `set_restriction`, `set_orf`.
+  `set_strand_gap`, `set_shortcuts`, `set_messages`, `set_readonly`, `set_drop_files`, `set_restriction`, `set_orf`.
 
 ## Events
 

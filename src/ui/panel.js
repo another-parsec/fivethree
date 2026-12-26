@@ -52,7 +52,8 @@ const gc_percent = (fraction) => {
  * @param {any} deps.actions
  * @param {Record<string,string>} deps.feature_colors
  */
-export function create_panel({ $parent, icon, actions, feature_colors }) {
+export function create_panel({ $parent, icon, actions, feature_colors, msg }) {
+  const text = (key, fallback) => (msg ? msg(key, fallback) : fallback);
   const $panel = el('aside', 'f3-panel', {
     'aria-label': 'Details',
   }).appendTo($parent);
@@ -231,7 +232,7 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
         frame: 0,
         frames: false,
         prefer: 'dna',
-        protein_hint: 'Not translated: a restriction site',
+        protein_hint: text('restriction_not_translated', 'Not translated: a restriction site'),
         overhang: site.overhang,
         cut: cut >= 0 && cut <= info.length ? cut : null,
       };
@@ -259,8 +260,8 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
       prefer: feature && is_protein_feature(feature) ? 'protein' : 'dna',
       protein_hint:
         feature && !is_protein_feature(feature)
-          ? 'DNA-only feature: not translated'
-          : 'Select at least 3 bases to translate',
+          ? text('dna_only_feature', 'DNA-only feature: not translated')
+          : text('short_selection_protein', 'Select at least 3 bases to translate'),
     };
   }
 
@@ -275,7 +276,10 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
       frames: false,
       compact: true,
       prefer: 'dna',
-      protein_hint: 'Select a coding feature or a region to translate',
+      protein_hint: text(
+        'no_selection_protein',
+        'Select a coding feature or a region to translate',
+      ),
     };
   }
   /** A clicked restriction site: the enzyme, where it cuts on both strands, and how to use it. */
@@ -470,7 +474,7 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
         'Protein',
         `<dl class="f3-facts">
           ${row('Length', `${format_number(info.stats.length)} aa`)}
-          ${row('Weight', format_weight(info.stats.weight))}
+          ${row('Mass', format_weight(info.stats.weight))}
           ${row('Isoelectric point', info.stats.p_i.toFixed(2))}
           ${row('ε280', `${format_number(info.stats.extinction.reduced)} M⁻¹cm⁻¹`)}
         </dl>`,
@@ -498,36 +502,41 @@ export function create_panel({ $parent, icon, actions, feature_colors }) {
     'layers',
   ];
   let last_inputs = null;
+  function update(state) {
+    latest_state = state;
+    const next = inputs.map((key) => state[key]);
+    if (last_inputs && next.every((value, i) => Object.is(value, last_inputs[i]))) return;
+    last_inputs = next;
+    const visible = state.panel_open && !!state.record;
+    $panel.toggleClass('f3-panel-open', visible).attr('aria-hidden', String(!visible));
+    if (!visible) return;
+    // Keep the sequence box (and its "copied" state) and resize handle alive across re-renders.
+    sequence_box.$el.detach();
+    const $resize = $panel.find('.f3-resize-handle').detach();
+    const selected = Boolean(state.selection && state.info);
+    $panel.html(selected ? selection_details(state) : overview(state));
+    // Everything but the header and the sequence goes in one column, so compact mode can put
+    // it beside the sequence and scroll it on its own.
+    const $slot = $panel.find('[data-slot="sequence"]');
+    const data = document.createElement('div');
+    data.className = 'f3-panel-data';
+    const rest = [...$panel[0].children].filter(
+      (node) => !node.classList.contains('f3-panel-head') && node !== $slot[0],
+    );
+    if (rest.length) {
+      rest[0].before(data);
+      data.append(...rest);
+    }
+    $slot.replaceWith(sequence_box.$el);
+    if ($resize.length) $panel.append($resize);
+    sequence_box.update(selected ? selection_content(state) : record_content(state));
+  }
   return {
     $el: $panel,
-    update(state) {
-      latest_state = state;
-      const next = inputs.map((key) => state[key]);
-      if (last_inputs && next.every((value, i) => Object.is(value, last_inputs[i]))) return;
-      last_inputs = next;
-      const visible = state.panel_open && !!state.record;
-      $panel.toggleClass('f3-panel-open', visible).attr('aria-hidden', String(!visible));
-      if (!visible) return;
-      // Keep the sequence box (and its "copied" state) and resize handle alive across re-renders.
-      sequence_box.$el.detach();
-      const $resize = $panel.find('.f3-resize-handle').detach();
-      const selected = Boolean(state.selection && state.info);
-      $panel.html(selected ? selection_details(state) : overview(state));
-      // Everything but the header and the sequence goes in one column, so compact mode can put
-      // it beside the sequence and scroll it on its own.
-      const $slot = $panel.find('[data-slot="sequence"]');
-      const data = document.createElement('div');
-      data.className = 'f3-panel-data';
-      const rest = [...$panel[0].children].filter(
-        (node) => !node.classList.contains('f3-panel-head') && node !== $slot[0],
-      );
-      if (rest.length) {
-        rest[0].before(data);
-        data.append(...rest);
-      }
-      $slot.replaceWith(sequence_box.$el);
-      if ($resize.length) $panel.append($resize);
-      sequence_box.update(selected ? selection_content(state) : record_content(state));
+    update,
+    refresh() {
+      last_inputs = null;
+      if (latest_state) update(latest_state);
     },
     destroy() {
       sequence_box.destroy();

@@ -97,12 +97,13 @@ class KeptIndex {
     return total > MAX_BINS ? null : spans;
   }
 
-  add(feature) {
+  add(entry) {
+    const feature = entry.feature;
     const spans = KeptIndex.spans(feature);
     const strand = feature.strand;
     if (!spans) {
       if (!this.long.has(strand)) this.long.set(strand, []);
-      this.long.get(strand).push(feature);
+      this.long.get(strand).push(entry);
       return;
     }
     if (!this.bins.has(strand)) this.bins.set(strand, new Map());
@@ -110,18 +111,22 @@ class KeptIndex {
     for (const [first, last] of spans) {
       for (let b = first; b <= last; b++) {
         const list = bins.get(b);
-        if (list) list.push(feature);
-        else bins.set(b, [feature]);
+        if (list) list.push(entry);
+        else bins.set(b, [entry]);
       }
     }
   }
 
-  has_duplicate(feature) {
+  find_duplicate(feature) {
     const strand = feature.strand;
     const long = this.long.get(strand);
-    if (long?.some((other) => is_duplicate(feature, other))) return true;
+    if (long) {
+      for (const other of long) {
+        if (is_duplicate(feature, other.feature)) return other;
+      }
+    }
     const bins = this.bins.get(strand);
-    if (!bins) return false;
+    if (!bins) return null;
     const spans = KeptIndex.spans(feature);
     if (!spans) {
       // A long candidate: look at every kept feature on this strand.
@@ -130,10 +135,10 @@ class KeptIndex {
         for (const other of list) {
           if (seen.has(other)) continue;
           seen.add(other);
-          if (is_duplicate(feature, other)) return true;
+          if (is_duplicate(feature, other.feature)) return other;
         }
       }
-      return false;
+      return null;
     }
     const seen = new Set();
     for (const [first, last] of spans) {
@@ -143,11 +148,11 @@ class KeptIndex {
         for (const other of list) {
           if (seen.has(other)) continue;
           seen.add(other);
-          if (is_duplicate(feature, other)) return true;
+          if (is_duplicate(feature, other.feature)) return other;
         }
       }
     }
-    return false;
+    return null;
   }
 }
 
@@ -169,12 +174,41 @@ export function dedupe_features(features) {
   const kept = [];
   const kept_index = new KeptIndex();
   for (const candidate of preferred) {
-    if (!kept_index.has_duplicate(candidate.feature)) {
+    const match = kept_index.find_duplicate(candidate.feature);
+    if (!match) {
       kept.push(candidate);
-      kept_index.add(candidate.feature);
+      kept_index.add(candidate);
+    } else if (
+      !match.feature.category &&
+      candidate.feature.category &&
+      candidate.feature.source !== 'orf'
+    ) {
+      // Keep the file's name and qualifiers, but don't throw away a category the detector recognized.
+      match.feature = { ...match.feature, category: candidate.feature.category };
     }
   }
   return kept.sort((x, y) => x.index - y.index).map((entry) => entry.feature);
+}
+
+/**
+ * Canonical content key for exact-duplicate checks (ignoring `id` and `source`).
+ * @param {import('./model.js').Feature} feature
+ * @returns {string}
+ */
+export function feature_content_key(feature) {
+  const segments = (feature.segments ?? []).map((s) => `${s.start}:${s.end}`).join(',');
+  const qualifiers = Object.entries(feature.qualifiers ?? {})
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => [k, String(v)]);
+  return JSON.stringify([
+    feature.type ?? '',
+    feature.strand ?? 1,
+    segments,
+    feature.name ?? '',
+    feature.category ?? '',
+    feature.color ?? '',
+    qualifiers,
+  ]);
 }
 
 /**

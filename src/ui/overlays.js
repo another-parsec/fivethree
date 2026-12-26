@@ -64,7 +64,7 @@ const HELP_GROUPS = [
  * @param {Record<string, string|string[]>} deps.keymap
  * @param {any} deps.actions
  */
-export function create_overlays({ $root, $stage, icon, keymap, actions }) {
+export function create_overlays({ $root, $stage, icon, keymap, actions, msg }) {
   const $state = el('div', 'f3-state').appendTo($stage);
   const $file = el('input', 'f3-file-input', {
     type: 'file',
@@ -83,7 +83,7 @@ export function create_overlays({ $root, $stage, icon, keymap, actions }) {
     el('button', 'f3-cta', {
       type: 'button',
     })
-      .html(`<i class="${icon('upload')}" aria-hidden="true"></i> ${label}`)
+      .html(`<i class="${icon('upload')}" aria-hidden="true"></i> ${escape_html(label)}`)
       .on('click', () => $file.trigger('click'));
   const $help = el('div', 'f3-help', {
     role: 'dialog',
@@ -115,21 +115,16 @@ export function create_overlays({ $root, $stage, icon, keymap, actions }) {
     update(state) {
       $state.empty().removeAttr('data-kind');
       if (state.status === 'empty') {
+        const hint = msg('empty_hint');
         $state.attr('data-kind', 'empty').append(
           el('i', `f3-state-icon ${icon('dna')}`, {
             'aria-hidden': 'true',
           }),
           el('p', 'f3-state-lead').text(
-            state.readonly ? 'No sequence loaded' : 'Load a DNA file to view its features',
+            state.readonly ? msg('empty_readonly') : msg('empty_title'),
           ),
-          ...(!state.drop_files
-            ? []
-            : [
-                el('p', 'f3-state-hint').text(
-                  'Drop a GenBank, FASTA, SnapGene (.dna), EMBL or GFF3 file here',
-                ),
-              ]),
-          ...(state.show_open_button ? [pick_button('Choose file')] : []),
+          ...(!state.drop_files || !hint ? [] : [el('p', 'f3-state-hint').text(hint)]),
+          ...(state.show_open_button ? [pick_button(msg('open_button'))] : []),
         );
       } else if (state.status === 'loading') {
         $state.attr('data-kind', 'loading').append(
@@ -138,16 +133,16 @@ export function create_overlays({ $root, $stage, icon, keymap, actions }) {
           }),
           el('p', 'f3-state-lead', {
             role: 'status',
-          }).text(state.loading_message || 'Reading file…'),
+          }).text(state.loading_message || msg('loading')),
         );
       } else if (state.status === 'error') {
         $state.attr('data-kind', 'error').append(
           el('i', `f3-state-icon ${icon('error')}`, {
             'aria-hidden': 'true',
           }),
-          el('h3').text('Could not open this file'),
+          el('h3').text(msg('error_title')),
           el('p').text(state.error ?? 'Unknown error'),
-          ...(state.show_open_button ? [pick_button('Try another file')] : []),
+          ...(state.show_open_button ? [pick_button(msg('retry_button'))] : []),
         );
       }
       $state.toggle(state.status !== 'ready');

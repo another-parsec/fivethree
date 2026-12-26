@@ -21,13 +21,15 @@ const PLACEHOLDERS = {
  * @param {(name: string) => string} deps.icon
  * @param {any} deps.actions
  */
-export function create_search_bar({ $host, icon, actions }) {
+export function create_search_bar({ $host, icon, actions, msg }) {
+  const placeholder_for = (mode) =>
+    msg ? msg(mode === 'protein' ? 'search_protein' : 'search_dna') : PLACEHOLDERS[mode];
   const $bar = el('div', 'f3-searchbar', {
     role: 'search',
   }).hide();
   const $input = el('input', 'f3-search-input', {
     type: 'text',
-    placeholder: PLACEHOLDERS.dna,
+    placeholder: placeholder_for('dna'),
     'aria-label': 'Find sequence',
     spellcheck: 'false',
     autocomplete: 'off',
@@ -127,7 +129,7 @@ export function create_search_bar({ $host, icon, actions }) {
       }
       const mode = state.search_mode;
       $mode_select.val(mode);
-      $input.attr('placeholder', PLACEHOLDERS[mode]);
+      $input.attr('placeholder', placeholder_for(mode));
       const query = state.query.trim();
       const count = query ? state.hits.length : null;
       $count

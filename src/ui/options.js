@@ -19,6 +19,7 @@
  * @property {string[]} hide_features                       feature kinds hidden on load (e.g. 'primer'); after load use `set_feature_visibility({ hide })`
  * @property {Record<string, string|string[]|false>|false} shortcuts
  * @property {Record<string, string>} icons                CSS class overrides for masked toolbar icons
+ * @property {Partial<ViewerMessages>} messages            custom placeholder and empty-state copy throughout the viewer
  * @property {Record<string, string>} feature_colors        color overrides by category or type
  * @property {boolean} use_file_colors                       use a color stored on the feature (SnapGene, ApE) before the theme
  * @property {'auto'|number} bases_per_line                  Sequence view line length
@@ -116,6 +117,55 @@ export function resolve_ui(ui) {
   return resolved;
 }
 
+/**
+ * Customizable placeholder and empty-state messages throughout the viewer.
+ * @typedef {Object} ViewerMessages
+ * @property {string} empty_title              headline when nothing is loaded
+ * @property {string} empty_readonly           headline when nothing is loaded and `readonly` is true
+ * @property {string} empty_hint               subtext under the empty headline (set `''` to hide)
+ * @property {string} open_button              label on the empty-state file-picker button
+ * @property {string} loading                  fallback status text while a file is loading
+ * @property {string} error_title              headline when a file fails to open
+ * @property {string} retry_button             label on the error-state file-picker button
+ * @property {string} search_dna               Find bar placeholder in DNA mode
+ * @property {string} search_protein           Find bar placeholder in Protein mode
+ * @property {string} search_features          Feature list search placeholder (Features tab)
+ * @property {string} search_primers           Feature list search placeholder (Primers tab)
+ * @property {string} search_orfs              Feature list search placeholder (ORFs tab)
+ * @property {string} search_enzymes           Feature list search placeholder (Enzymes tab)
+ * @property {string} no_features              empty note on the Features tab
+ * @property {string} no_primers               empty note on the Primers tab
+ * @property {string|null} no_orfs             empty note on the ORFs tab (`null` uses the dynamic min-length message)
+ * @property {string} no_matches               empty note when a filter matches nothing
+ * @property {string} no_selection_protein     Protein tab hint when nothing is selected
+ * @property {string} dna_only_feature         Protein tab hint for DNA-only features (promoters, primers, ...)
+ * @property {string} short_selection_protein  Protein tab hint when fewer than 3 bases are selected
+ * @property {string} restriction_not_translated Protein tab hint for restriction sites
+ */
+export const DEFAULT_MESSAGES = Object.freeze({
+  empty_title: 'Load a DNA file to view its features',
+  empty_readonly: 'No sequence loaded',
+  empty_hint: 'Drop a GenBank, FASTA, SnapGene (.dna), EMBL or GFF3 file here',
+  open_button: 'Choose file',
+  loading: 'Reading file…',
+  error_title: 'Could not open this file',
+  retry_button: 'Try another file',
+  search_dna: 'Find DNA, feature or enzyme',
+  search_protein: 'Find peptide, feature or enzyme',
+  search_features: 'Search features',
+  search_primers: 'Search primers',
+  search_orfs: 'Search ORFs',
+  search_enzymes: 'Search enzymes',
+  no_features: 'No features in this record',
+  no_primers: 'No primers in this record',
+  no_orfs: null,
+  no_matches: 'Nothing matches this filter',
+  no_selection_protein: 'Select a coding feature or a region to translate',
+  dna_only_feature: 'DNA-only feature: not translated',
+  short_selection_protein: 'Select at least 3 bases to translate',
+  restriction_not_translated: 'Not translated: a restriction site',
+});
+
 /** @type {ViewerOptions} */
 export const DEFAULT_OPTIONS = {
   view: 'circular',
@@ -142,6 +192,7 @@ export const DEFAULT_OPTIONS = {
   hide_features: [],
   shortcuts: {},
   icons: {},
+  messages: {},
   feature_colors: {},
   use_file_colors: true,
   bases_per_line: 'auto',
@@ -244,6 +295,10 @@ export function merge_options(overrides = {}) {
     icons: {
       ...DEFAULT_OPTIONS.icons,
       ...overrides.icons,
+    },
+    messages: {
+      ...DEFAULT_OPTIONS.messages,
+      ...overrides.messages,
     },
     ui: { ...DEFAULT_OPTIONS.ui, ...overrides.ui },
     toolbar_items: normalize_toolbar_items(

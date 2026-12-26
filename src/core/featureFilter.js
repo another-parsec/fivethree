@@ -26,6 +26,7 @@ const PROTEIN_CATEGORIES = new Set([
   'reporter',
   'orf',
   'protease',
+  'linker',
 ]);
 
 /**

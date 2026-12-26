@@ -752,6 +752,21 @@
   opacity: 1;
   pointer-events: auto;
 }
+/* Narrow map (e.g. both side panels open): stack the navigator vertically along the right edge
+   so it never overhangs the left panel or covers the Download button. `column-reverse` puts
+   zoom-in / higher values at the top and zoom-out / reset at the bottom. */
+.f3-nav-vertical .f3-zoom {
+  flex-direction: column-reverse;
+}
+.f3-nav-vertical .f3-rotate-value {
+  min-width: 0;
+  padding: 2px 0;
+  font-size: 11px;
+  text-align: center;
+}
+.f3-nav-vertical.f3-nav-short .f3-zoom-slider {
+  display: none;
+}
 
 /* Download and Features: frosted floating controls matching zoom/rotate */
 .f3-float-btn {

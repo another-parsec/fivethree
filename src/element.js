@@ -91,6 +91,7 @@ const LIVE_GETTERS = new Set([
   'background',
   'selection_color',
   'ui',
+  'messages',
 ]);
 
 const STYLE_ID = 'fivethree-view-style';
@@ -224,6 +225,8 @@ export class FivethreeView extends Base {
         return viewer.set_complement(value);
       case 'shortcuts':
         return viewer.set_shortcuts(value);
+      case 'messages':
+        return viewer.set_messages(value);
       case 'selection_enabled':
         return viewer.set_selection_enabled(value);
       case 'rotation_enabled':
@@ -445,6 +448,9 @@ export class FivethreeView extends Base {
           } else if (name === 'shortcuts' && this.#viewer) {
             // Objects (and `false`) have no useful attribute form: apply live, `null` restores defaults.
             this.#props.shortcuts = value ?? {};
+            this.#apply(name, value ?? {});
+          } else if (name === 'messages' && this.#viewer) {
+            this.#props.messages = value ?? {};
             this.#apply(name, value ?? {});
           } else if (value === null || value === undefined) this.removeAttribute(attribute);
           else if (name === 'ui' && this.#viewer) {

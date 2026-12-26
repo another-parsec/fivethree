@@ -74,4 +74,17 @@ describe('CodonIndex', () => {
     expect(owners.get('same_a')).toBe('outer_rev');
     expect(owners.get('oof_rev')).toBe('oof_rev');
   });
+
+  it('draws translations for ORFs while letting annotated features win identical spans', () => {
+    const seq = 'ATGGCTTAA'.repeat(20);
+    const orf = cds(0, 90, 'orf1', { type: 'ORF', category: 'orf' });
+    const same_tag = cds(0, 90, 'tag1', { type: 'misc_feature', category: 'tag' });
+    const standalone_orf = cds(90, 180, 'orf2', { type: 'ORF', category: 'orf' });
+    const index = new CodonIndex({ seq }, [orf, same_tag, standalone_orf]);
+
+    expect(index.has('orf2')).toBe(true);
+    expect(index.codons_for('orf2').length).toBe(30);
+    expect(index.owner_of('orf1')).toBe('tag1');
+    expect(index.has('tag1')).toBe(true);
+  });
 });

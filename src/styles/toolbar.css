@@ -434,6 +434,25 @@
 .f3-zoom-slider:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 3px var(--fivethree-accent-soft);
 }
+.f3-nav-vertical .f3-zoom-slider {
+  width: 22px;
+  height: 96px;
+  margin: 4px 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+.f3-nav-vertical .f3-zoom-slider::-webkit-slider-runnable-track {
+  width: 4px;
+  height: auto;
+}
+.f3-nav-vertical .f3-zoom-slider::-moz-range-track {
+  width: 4px;
+  height: auto;
+}
+.f3-nav-vertical .f3-zoom-slider::-webkit-slider-thumb {
+  margin-top: 0;
+  margin-left: -5px;
+}
 
 /* A label with a dropdown: "View as" in the toolbar, "Mode" in the find bar */
 .f3-field {

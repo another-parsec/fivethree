@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { dedupe_features, is_duplicate, without_duplicates } from '../src/core/dedupe.js';
+import {
+  dedupe_features,
+  feature_content_key,
+  is_duplicate,
+  without_duplicates,
+} from '../src/core/dedupe.js';
 import { detect_features } from '../src/core/detect.js';
 import { visible_features } from '../src/core/featureFilter.js';
 import { create_feature, create_record } from '../src/core/model.js';
@@ -104,6 +109,28 @@ describe('dedupe_features', () => {
     expect(out.map((f) => f.name)).toEqual(['a', 'b']);
     expect(out[0]).toBe(input[0]);
     expect(input).toHaveLength(3);
+  });
+  it('inherits a detected category onto an uncategorized file feature without mutating input', () => {
+    const file = make('misc_feature', 'affinity handle', 0, 24);
+    const auto = make('misc_feature', 'Strep-tag II', 0, 24, {
+      source: 'auto',
+      category: 'tag',
+    });
+    const out = dedupe_features([file, auto]);
+    expect(out).toHaveLength(1);
+    expect(out[0].name).toBe('affinity handle');
+    expect(out[0].source).toBe('file');
+    expect(out[0].category).toBe('tag');
+    expect(file.category).toBeUndefined();
+  });
+  it('computes identical content keys regardless of id or qualifier key order', () => {
+    const a = make('CDS', 'gfp', 10, 100, { qualifiers: { note: 'green', product: 'GFP' } });
+    const b = make('CDS', 'gfp', 10, 100, { qualifiers: { product: 'GFP', note: 'green' } });
+    const diff_name = make('CDS', 'egfp', 10, 100, {
+      qualifiers: { note: 'green', product: 'GFP' },
+    });
+    expect(feature_content_key(a)).toBe(feature_content_key(b));
+    expect(feature_content_key(a)).not.toBe(feature_content_key(diff_name));
   });
 });
 describe('without_duplicates', () => {

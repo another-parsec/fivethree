@@ -15,9 +15,9 @@ const MAX_FEATURE_LENGTH = 30000;
 /** How many features' codons are kept once made. */
 const KEEP_FEATURES = 400;
 
-/** A feature whose amino acids are drawn above its own bar. ORFs stay off the map. */
+/** A feature whose amino acids are drawn above its own bar. */
 export function draws_translation(feature) {
-  if (!feature || feature.category === 'orf' || !is_protein_feature(feature)) return false;
+  if (!feature || !is_protein_feature(feature)) return false;
   let length = 0;
   for (const seg of feature.segments) length += seg.end - seg.start;
   return length >= 3 && length <= MAX_FEATURE_LENGTH;
@@ -96,6 +96,7 @@ export function translation_owners(features = []) {
       strand: feature.strand === -1 ? -1 : 1,
       phase: codon_phase(feature),
       cds: feature.type === 'CDS' ? 1 : 0,
+      orf: feature.category === 'orf' ? 1 : 0,
       index,
     });
   }
@@ -105,6 +106,7 @@ export function translation_owners(features = []) {
       b.end - a.end ||
       b.length - a.length ||
       b.cds - a.cds ||
+      a.orf - b.orf ||
       a.index - b.index,
   );
   const owners = new Map();

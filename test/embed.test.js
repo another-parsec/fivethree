@@ -704,4 +704,53 @@ ORIGIN
     await settle();
     expect(el.shadowRoot.querySelectorAll('.f3-svg-residue').length).toBeGreaterThan(3);
   });
+
+  it('customizes placeholder and empty-state messages via option and set_messages()', async () => {
+    const el = mount(
+      `auto-annotate="false" messages='${JSON.stringify({
+        empty_title: 'Pick a construct from the sidebar',
+        empty_hint: '',
+        open_button: 'Upload plasmid',
+        search_dna: 'Type bases...',
+        search_features: 'Filter annotations',
+        no_features: 'No annotations yet',
+        no_selection_protein: 'Highlight a region to translate',
+      })}'`,
+    );
+    await settle();
+    expect(el.shadowRoot.querySelector('.f3-state-lead').textContent).toBe(
+      'Pick a construct from the sidebar',
+    );
+    expect(el.shadowRoot.querySelector('.f3-state-hint')).toBeNull();
+    expect(el.shadowRoot.querySelector('.f3-cta').textContent).toContain('Upload plasmid');
+
+    // Live update before loading.
+    el.set_messages({ empty_title: 'Ready for a sequence', empty_hint: 'Drag a file here' });
+    expect(el.shadowRoot.querySelector('.f3-state-lead').textContent).toBe('Ready for a sequence');
+    expect(el.shadowRoot.querySelector('.f3-state-hint').textContent).toBe('Drag a file here');
+    expect(el.get_messages().empty_title).toBe('Ready for a sequence');
+
+    // Load a featureless FASTA to verify search bar, feature list, and info panel messages.
+    el.set_messages({
+      search_dna: 'Type bases...',
+      search_features: 'Filter annotations',
+      no_features: 'No annotations yet',
+      no_selection_protein: 'Highlight a region to translate',
+    });
+    await el.load('>empty\nATGCGTACGTACGTACGTACGT\n');
+    await settle();
+    expect(el.shadowRoot.querySelector('.f3-search-input').getAttribute('placeholder')).toBe(
+      'Type bases...',
+    );
+    el.shadowRoot.querySelector('.f3-feature-list-fab button').click();
+    await settle();
+    expect(
+      el.shadowRoot
+        .querySelector('.f3-feature-list [data-role="query"]')
+        .getAttribute('placeholder'),
+    ).toBe('Filter annotations');
+    expect(el.shadowRoot.querySelector('.f3-feature-list-empty').textContent).toContain(
+      'No annotations yet',
+    );
+  });
 });

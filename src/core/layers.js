@@ -146,6 +146,29 @@ export function create_annotation(spec, { length, circular, feature }, layer, ta
   return out;
 }
 
+/**
+ * Canonical content key for exact-duplicate checks within a layer (ignoring `id`).
+ * @param {Annotation} item
+ * @returns {string}
+ */
+export function annotation_content_key(item) {
+  const segments = (item.segments ?? []).map((s) => `${s.start}:${s.end}`).join(',');
+  const anchor = item.anchor
+    ? [item.anchor.feature, item.anchor.edge ?? '', item.anchor.from ?? '', item.anchor.to ?? '']
+    : null;
+  return JSON.stringify([
+    item.kind ?? '',
+    item.at ?? '',
+    segments,
+    anchor,
+    item.strand ?? '',
+    item.glyph ?? '',
+    item.text ?? '',
+    item.color ?? '',
+    item.detail ?? '',
+  ]);
+}
+
 /** The boundary (0..length) a junction spec names. */
 function boundary_from(spec, length, circular, who) {
   const { after, between } = spec;

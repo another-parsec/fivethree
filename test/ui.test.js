@@ -1013,6 +1013,31 @@ ${origin}//
     expect($el.find('.f3-primer-marker')).toHaveLength(0);
     expect($el.find('.f3-svg-primer-line').length).toBeGreaterThan(0);
   });
+  it('deduplicates exact duplicate features idempotently in add_feature / add_features', async () => {
+    const added_events = [];
+    await mount({
+      view: 'linear',
+      on_feature_add: (detail) => added_events.push(detail.features.length),
+    });
+    const before = fv('get_record').features.length;
+    const spec = { start: 10, end: 40, type: 'misc_feature', name: 'My motif', color: '#123456' };
+    const first = fv('add_feature', spec);
+    const second = fv('add_feature', spec);
+    expect(second.id).toBe(first.id);
+    expect(fv('get_record').features).toHaveLength(before + 1);
+    expect(added_events).toEqual([1]);
+    // Batch with an internal duplicate + a distinct feature on the same span.
+    const batch = fv('add_features', [
+      spec,
+      { start: 10, end: 40, type: 'misc_feature', name: 'Different name', color: '#123456' },
+      { start: 10, end: 40, type: 'misc_feature', name: 'Different name', color: '#123456' },
+    ]);
+    expect(batch[0].id).toBe(first.id);
+    expect(batch[1].id).toBe(batch[2].id);
+    expect(batch[1].id).not.toBe(first.id);
+    expect(fv('get_record').features).toHaveLength(before + 2);
+    expect(added_events).toEqual([1, 1]);
+  });
   it('hides a feature from the right-click menu, in every view', async () => {
     for (const view of ['linear', 'circular', 'sequence']) {
       document.body.innerHTML = '';
@@ -1182,6 +1207,32 @@ ${origin}//
     fv('set_view', 'linear');
     expect($el.find('[aria-label="Zoom in"]')).toHaveLength(1);
     expect($el.find('.f3-rotate')).toHaveLength(0); // the rotation slider is the map's
+  });
+  it('flips the floating navigator vertical when the map is narrow', async () => {
+    await mount({
+      view: 'linear',
+    });
+    const views = $el.find('.f3-views')[0];
+    let w = 600;
+    let h = 400;
+    Object.defineProperty(views, 'clientWidth', { get: () => w, configurable: true });
+    Object.defineProperty(views, 'clientHeight', { get: () => h, configurable: true });
+    window.dispatchEvent(new Event('resize'));
+    expect(views.classList.contains('f3-nav-vertical')).toBe(false);
+    expect(views.classList.contains('f3-nav-short')).toBe(false);
+    w = 260;
+    window.dispatchEvent(new Event('resize'));
+    expect(views.classList.contains('f3-nav-vertical')).toBe(true);
+    expect(views.classList.contains('f3-nav-short')).toBe(false);
+    h = 260;
+    window.dispatchEvent(new Event('resize'));
+    expect(views.classList.contains('f3-nav-vertical')).toBe(true);
+    expect(views.classList.contains('f3-nav-short')).toBe(true);
+    w = 420;
+    h = 400;
+    window.dispatchEvent(new Event('resize'));
+    expect(views.classList.contains('f3-nav-vertical')).toBe(false);
+    expect(views.classList.contains('f3-nav-short')).toBe(false);
   });
   it('zooms the linear view with the slider, buttons and zoom-to-selection', async () => {
     await mount({

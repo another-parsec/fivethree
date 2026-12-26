@@ -14,7 +14,8 @@ src/index.js          Public exports (re-exports core.js); registers <fivethree-
 src/element.js        The <fivethree-view> custom element (attributes, properties, events)
 src/core/             Parsers, model, DNA math, detection, restriction, search, layers, tracks, writers
 src/data/             Built-in feature library for auto-annotation
-src/ui/               Viewer orchestrator, views, panels, layer/track markup, mini.js (the in-house `$`), CSS sources
+src/ui/               Viewer orchestrator, views, panels, layer/track markup, mini.js (the in-house `$`)
+src/styles/           CSS sources (base, toolbar, views, panels, overlays, dark theme)
 scripts/              esbuild bundle (script with CSS and worker inlined, icon CSS, example samples)
 test/                 Vitest; core tests in node, UI smoke tests in jsdom
 ```
@@ -58,7 +59,7 @@ Auto-annotation runs in a Web Worker when available. `scripts/build.js` bundles 
 
 ## Public API checklist
 
-When you add an option, method or event: add it to `DEFAULT_OPTIONS` / `METHODS` / `EVENTS`, the README tables and `types/index.d.ts`. `<fivethree-view>` delegates every entry of `METHODS` automatically (`rotation` and `translations` stay properties; their call forms are `set_rotation` / `set_translations`).
+When you add an option, method or event: add it to `DEFAULT_OPTIONS` / `METHODS` / `EVENTS`, the README tables, `examples/index.html` (API Reference), and `types/index.d.ts` (and `types/core.d.ts` for core exports). `<fivethree-view>` delegates every entry of `METHODS` automatically (`rotation` and `translations` stay properties; their call forms are `set_rotation` / `set_translations`).
 
 ## Build outputs
 

@@ -245,6 +245,7 @@ describe('protein vs DNA-only features', () => {
       make('CDS'),
       make('CDS', 'resistance'),
       make('misc_feature', 'tag'),
+      make('misc_feature', 'linker'),
       make('mat_peptide'),
       make('misc_feature', undefined, {
         qualifiers: {
