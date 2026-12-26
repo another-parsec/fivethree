@@ -9,6 +9,7 @@
 import { access, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { write_docs_html } from './docs.js';
 
 const root = path.resolve(fileURLToPath(import.meta.url), '../..');
 const site = path.join(root, 'site');
@@ -38,6 +39,7 @@ function build_llms_txt(pkg) {
 ## Quick links
 
 - [Live Interactive Demo & API Playground](${site_url}/)
+- [Generated Documentation & Guides](${site_url}/docs.html)
 - [Full Machine-Readable Integration Reference (llms-full.txt)](${site_url}/llms-full.txt)
 - [npm Package](https://www.npmjs.com/package/${pkg.name})
 - [GitHub Repository](${repo_url})
@@ -113,7 +115,12 @@ Sitemap: ${site_url}/sitemap.xml
 
 function build_sitemap_xml() {
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [`${site_url}/`, `${site_url}/llms.txt`, `${site_url}/llms-full.txt`];
+  const urls = [
+    `${site_url}/`,
+    `${site_url}/docs.html`,
+    `${site_url}/llms.txt`,
+    `${site_url}/llms-full.txt`,
+  ];
   const entries = urls
     .map((loc) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`)
     .join('\n');
@@ -142,6 +149,7 @@ async function assemble() {
   await mkdir(path.join(site, 'dist'), { recursive: true });
   await mkdir(path.join(site, 'docs'), { recursive: true });
   await writeFile(path.join(site, 'index.html'), html);
+  await write_docs_html(root, path.join(site, 'docs.html'), { asset_prefix: 'docs/' });
   await writeFile(path.join(site, '.nojekyll'), '');
   await writeFile(path.join(site, 'llms.txt'), build_llms_txt(pkg));
   await writeFile(path.join(site, 'llms-full.txt'), await build_llms_full_txt(pkg));

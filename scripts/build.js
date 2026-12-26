@@ -8,6 +8,7 @@ import { watch } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { build_icon_css } from './icons.js';
+import { write_docs_html } from './docs.js';
 const root = path.resolve(fileURLToPath(import.meta.url), '../..');
 const dist = path.join(root, 'dist');
 const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
@@ -280,6 +281,7 @@ async function run() {
       build_script(worker, css),
     ),
     build_example_samples(),
+    write_docs_html(root, path.join(root, 'examples/docs.html'), { asset_prefix: '../docs/' }),
   ]);
   const sizes = await Promise.all(
     (await readdir(dist)).map(

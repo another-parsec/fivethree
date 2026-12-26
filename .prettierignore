@@ -4,4 +4,5 @@ node_modules
 test/fixtures
 package-lock.json
 examples/samples.js
+examples/docs.html
 coverage

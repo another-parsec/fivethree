@@ -4,6 +4,7 @@ site
 .DS_Store
 Thumbs.db
 examples/samples.js
+examples/docs.html
 
 # Environment / secrets
 .env
