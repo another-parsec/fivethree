@@ -3,7 +3,52 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>fivethree — Embeddable DNA Sequence Viewer</title>
+    <title>fivethree — Embeddable, Zero-Dependency DNA Sequence Viewer</title>
+    <meta
+      name="description"
+      content="Open-source, zero-dependency, embeddable DNA and plasmid sequence viewer (<fivethree-view> web component) with Circular, Linear, and Sequence views, built-in sequence analysis, and a headless Node/SSR core."
+    />
+    <link rel="canonical" href="https://another-parsec.github.io/fivethree/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="fivethree" />
+    <meta property="og:title" content="fivethree — Embeddable DNA & Plasmid Sequence Viewer" />
+    <meta
+      property="og:description"
+      content="Zero-dependency <fivethree-view> web component with Circular, Linear, and Sequence views, GenBank/FASTA/SnapGene/EMBL/GFF3 parsing, restriction analysis, and a headless Node/SSR core."
+    />
+    <meta property="og:url" content="https://another-parsec.github.io/fivethree/" />
+    <meta
+      property="og:image"
+      content="https://another-parsec.github.io/fivethree/docs/screenshot-circular.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Circular plasmid map of pEGFP-N1 rendered in fivethree"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="fivethree — Embeddable DNA & Plasmid Sequence Viewer" />
+    <meta
+      name="twitter:description"
+      content="Open-source, zero-dependency <fivethree-view> web component with Circular, Linear, and Sequence views, built-in sequence analysis, and a headless core."
+    />
+    <meta
+      name="twitter:image"
+      content="https://another-parsec.github.io/fivethree/docs/screenshot-circular.png"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "fivethree",
+        "description": "Open-source, zero-dependency, embeddable DNA and plasmid sequence viewer (<fivethree-view> web component) with Circular, Linear, and Sequence views, built-in sequence analysis, and a DOM-free headless core (fivethree/core).",
+        "url": "https://another-parsec.github.io/fivethree/",
+        "codeRepository": "https://github.com/another-parsec/fivethree",
+        "license": "https://opensource.org/licenses/MIT",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": ["Web Browser", "Node.js"],
+        "keywords": "bioinformatics, DNA viewer, plasmid viewer, sequence viewer, GenBank, FASTA, SnapGene, EMBL, GFF3, Web Components"
+      }
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -891,6 +936,7 @@
             >Issues</a
           >
           <a href="https://www.npmjs.com/package/fivethree" target="_blank" rel="noopener">npm</a>
+          <a href="llms.txt">llms.txt</a>
         </div>
       </div>
     </footer>
@@ -998,8 +1044,31 @@
           samplePills.append(btn);
         }
 
-        // Start on Blank (drop file) so users immediately see the dropzone + Choose file button
-        resetToBlank();
+        // Support URL deep-linking: ?sample=pUC19&view=sequence&theme=dark&recipe=tracks
+        const params = new URLSearchParams(location.search);
+        const paramTheme = params.get('theme');
+        const initialTheme = ['auto', 'light', 'dark'].includes(paramTheme) ? paramTheme : 'auto';
+        const paramView = params.get('view');
+        const initialView = ['circular', 'linear', 'sequence'].includes(paramView)
+          ? paramView
+          : null;
+        const paramSample = params.get('sample');
+
+        if (paramSample === 'blank') {
+          resetToBlank();
+        } else if (paramSample && samples[paramSample]) {
+          bindMainViewer(document.getElementById('viewer'));
+          openSample(paramSample);
+        } else {
+          // Default to pEGFP-N1 so first-time visitors see an interactive plasmid immediately
+          // (drag-and-drop still works at any time, or click "Blank (drop file)").
+          bindMainViewer(document.getElementById('viewer'));
+          openSample('pEGFP-N1');
+        }
+        if (initialView) {
+          const mainViewer = document.getElementById('viewer');
+          if (mainViewer && mainViewer.set_view) mainViewer.set_view(initialView);
+        }
 
         // ---- 2. Interactive Playground --------------------------------------------------------
         const pgViewer = document.getElementById('playground-viewer');
@@ -1388,9 +1457,12 @@ el.set_feature_height(22);`,
           renderLogs();
         });
 
-        // Apply initial theme and run first playground recipe
-        applyTheme('auto');
-        selectRecipe(RECIPES[0], true);
+        // Apply initial theme and run selected (or default) playground recipe
+        themeSelect.value = initialTheme;
+        applyTheme(initialTheme);
+        const paramRecipe = params.get('recipe');
+        const initialRecipe = RECIPES.find((r) => r.id === paramRecipe) || RECIPES[0];
+        selectRecipe(initialRecipe, true);
 
         // ---- 3. API Reference -----------------------------------------------------------------
         const API_DATA = {
@@ -1751,6 +1823,10 @@ el.set_feature_height(22);`,
                   [
                     'PROTEASES / protease_cut / find_protease_cuts',
                     'Site-specific protease recognition (TEV, HRV 3C, thrombin, etc.).',
+                  ],
+                  [
+                    'to_one_based / to_zero_based / to_one_based_segments / to_zero_based_segments',
+                    'Convert single spans and split/origin-wrapping segments between 0-based half-open core and 1-based inclusive viewer coordinates.',
                   ],
                 ],
               },

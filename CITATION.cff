@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: 'fivethree: Embeddable, zero-dependency DNA sequence viewer and analysis toolkit'
+message: 'If you use fivethree in your research or software, please cite it using the metadata below.'
+type: software
+authors:
+  - family-names: Schmid
+    given-names: Ernst
+version: '0.1.2'
+date-released: '2026-12-26'
+license: MIT
+repository-code: 'https://github.com/another-parsec/fivethree'
+url: 'https://another-parsec.github.io/fivethree/'
+abstract: >-
+  fivethree is an open-source, zero-dependency, client-side DNA sequence viewer
+  distributed as a standard <fivethree-view> web component with Circular, Linear,
+  and Sequence views, built-in sequence analysis, and a DOM-free headless core
+  (fivethree/core) for Node.js, Web Workers, and server-side rendering.
+keywords:
+  - bioinformatics
+  - dna
+  - plasmid-viewer
+  - sequence-viewer
+  - molecular-biology
+  - synthetic-biology
+  - genbank
+  - snapgene
+  - web-components

@@ -488,7 +488,15 @@ export type ViewerFeature = Omit<Feature, 'color'> & {
  * A restriction site as the viewer hands it out. `start` and `end` are 1-based inclusive
  * (they replace the core site's 0-based `start`). `cut` stays 0-based.
  */
-export type ViewerSite = Omit<RestrictionSite, 'start'> & { start: number; end: number };
+export type ViewerSite = Omit<RestrictionSite, 'start'> & {
+  /** 1-based inclusive start of the recognition site. */
+  start: number;
+  /** 1-based inclusive end of the recognition site (wraps circular origin when `wraps_origin` is true). */
+  end: number;
+  wraps_origin: boolean;
+  /** 1-based base immediately before the top-strand cut (matches `add_annotation({ kind: 'junction', after })`). */
+  cut_after?: number;
+};
 
 /** Payloads of the events fired on the element (and as bubbling `fivethree:<name>`). */
 export interface FivethreeEventMap {

@@ -232,6 +232,37 @@ export function write_fasta(
 ): string;
 export function write_genbank(record: DnaRecord, options?: { date?: Date }): string;
 
+/** Result of converting between 0-based half-open and 1-based inclusive spans. */
+export interface ConvertedSpan {
+  start: number;
+  end: number;
+  length: number;
+  wraps_origin: boolean;
+}
+/** 1-based inclusive range with per-segment 1-based coordinates. */
+export interface OneBasedSegmentsRange extends ConvertedSpan {
+  segments: Segment[];
+}
+/** Convert a 0-based half-open `{ start, end }` span to 1-based inclusive coordinates. */
+export function to_one_based(
+  span: Segment,
+  options?: number | { length?: number; circular?: boolean },
+): ConvertedSpan;
+/** Convert a 1-based inclusive `{ start, end }` range to 0-based half-open coordinates. */
+export function to_zero_based(range: Segment, length: number, circular?: boolean): ConvertedSpan;
+/** Convert a 1-based inclusive range or `{ segments }` spec into 0-based half-open `Segment[]`. */
+export function to_zero_based_segments(
+  spec: { start?: number; end?: number; segments?: Segment[] },
+  length: number,
+  circular?: boolean,
+  who?: string,
+): Segment[];
+/** Convert 0-based half-open `Segment[]` (e.g. `feature.segments`) into a 1-based inclusive range. */
+export function to_one_based_segments(
+  segments: Segment[],
+  circular?: boolean,
+): OneBasedSegmentsRange;
+
 /** Built-in auto-annotation library shipped with the package. */
 export type Library = {
   proteins: NonNullable<ExtraLibrary['proteins']>;

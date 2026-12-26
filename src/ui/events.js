@@ -44,6 +44,7 @@
  * @module ui/events
  */
 import { site_range } from './selection.js';
+import { to_one_based } from '../core/coords.js';
 import { slice_circular } from '../core/dna.js';
 import { find_feature } from '../core/featureFilter.js';
 import { copy_sequences } from '../core/featureSequences.js';
@@ -113,13 +114,12 @@ export function range_detail(record, selection) {
 /** `range_detail` without the bases: cheap enough to send at every step of a drag. */
 export function range_summary(record, selection) {
   if (!record || !selection) return null;
-  const { start, end } = selection;
-  const wraps_origin = end <= start;
+  const span = to_one_based(selection, {
+    length: record.seq.length,
+    circular: true,
+  });
   return {
-    start: start + 1,
-    end,
-    length: wraps_origin ? record.seq.length - start + end : end - start,
-    wraps_origin,
+    ...span,
     feature_id: selection.feature_id ?? null,
   };
 }
@@ -133,11 +133,30 @@ export const feature_detail = (feature) =>
   });
 
 /**
- * A restriction site for callers: `start` and `end` are 1-based inclusive (the recognition site).
- * `cut` stays the stored 0-based index just after the cut.
+ * A restriction site for callers: `start` and `end` are 1-based inclusive (wrapping the circular
+ * origin when `record_length` is given), `cut_after` is the 1-based base immediately before the
+ * top-strand cut (matching `add_annotation({ kind: 'junction', after })`), and `cut` remains the
+ * stored 0-based index for backward compatibility.
  */
-export const site_detail = (site) =>
-  site && { ...site, start: site.start + 1, end: site.start + site.length };
+export function site_detail(site, record_length = 0) {
+  if (!site) return null;
+  const raw_end = site.start + site.length;
+  const wraps_origin = Boolean(record_length && raw_end > record_length);
+  const end = wraps_origin ? ((raw_end - 1) % record_length) + 1 : raw_end;
+  const cut_after =
+    site.cut !== undefined
+      ? site.cut === 0 && record_length
+        ? record_length
+        : site.cut
+      : undefined;
+  return {
+    ...site,
+    start: site.start + 1,
+    end,
+    wraps_origin,
+    ...(cut_after !== undefined ? { cut_after } : {}),
+  };
+}
 
 // ---- state-derived events ----------------------------------------------------------------------
 
@@ -341,7 +360,10 @@ function bind_pointer_events(viewer) {
     const site = site_at(target);
     if (site !== hovered.site) {
       hovered.site = site;
-      viewer.emit('site.hover', { site: site_detail(site), event });
+      viewer.emit('site.hover', {
+        site: site_detail(site, store.state.record?.seq.length ?? 0),
+        event,
+      });
     }
   };
   const press = (name) => (event) => {

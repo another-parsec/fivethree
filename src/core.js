@@ -22,4 +22,10 @@ export { reverse_complement } from './core/dna.js';
 export { write_fasta } from './core/writers/fasta.js';
 export { write_genbank } from './core/writers/genbank.js';
 export { compile_residue_colors } from './core/residueColors.js';
+export {
+  to_one_based,
+  to_zero_based,
+  to_one_based_segments,
+  to_zero_based_segments,
+} from './core/coords.js';
 export { LIBRARY } from './data/features.js';

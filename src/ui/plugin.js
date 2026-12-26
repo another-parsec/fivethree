@@ -3,6 +3,7 @@
  * Full signatures and docs live in `types/index.d.ts` and `README.md`.
  * @module ui/plugin
  */
+import { to_one_based, to_zero_based } from '../core/coords.js';
 import { reverse_complement, slice_circular } from '../core/dna.js';
 import { find as find_matches } from '../core/search.js';
 import { translate } from '../core/translate.js';
@@ -53,16 +54,12 @@ export const METHODS = {
       if (bad(start) || bad(end)) {
         throw new RangeError(`get_sequence(start, end): 1-based integers within 1..${length}`);
       }
-      from = start - 1;
-      to = end;
+      ({ start: from, end: to } = to_zero_based({ start, end }, length, true));
     }
-    const wraps_origin = to <= from;
+    const span = to_one_based({ start: from, end: to }, { length, circular: true });
     const dna = slice_circular(record.seq, from, to);
     return {
-      start: from + 1,
-      end: to,
-      length: dna.length,
-      wraps_origin,
+      ...span,
       dna,
       reverse_complement: reverse_complement(dna),
       protein: translate(dna),
@@ -72,22 +69,17 @@ export const METHODS = {
     const { record } = viewer.store.state;
     if (!record) return [];
     const n = record.seq.length;
+    const circular = record.topology === 'circular';
     return find_matches(record.seq, query, {
       ...options,
-      circular: record.topology === 'circular',
-    }).map((h) => {
-      const wraps_origin = h.end <= h.start;
-      return {
-        start: h.start + 1,
-        end: h.end,
-        length: wraps_origin ? n - h.start + h.end : h.end - h.start,
-        wraps_origin,
-        strand: h.strand,
-        identity: h.identity,
-        coverage: h.coverage,
-        ...(h.protein ? { protein: true } : {}),
-      };
-    });
+      circular,
+    }).map((h) => ({
+      ...to_one_based(h, { length: n, circular }),
+      strand: h.strand,
+      identity: h.identity,
+      coverage: h.coverage,
+      ...(h.protein ? { protein: true } : {}),
+    }));
   },
 
   get_feature: (viewer, id) => find_feature(viewer.store.state, id) ?? null,
@@ -132,7 +124,10 @@ export const METHODS = {
   get_features_by_name: (viewer, name) => METHODS.get_features(viewer, { name }),
   get_features_by_category: (viewer, category) => METHODS.get_features(viewer, { category }),
 
-  get_sites: (viewer) => viewer.store.state.sites.map(site_detail),
+  get_sites(viewer) {
+    const n = viewer.store.state.record?.seq.length ?? 0;
+    return viewer.store.state.sites.map((s) => site_detail(s, n));
+  },
   set_restriction: (viewer, options) => viewer.set_restriction(options),
   get_restriction: (viewer) => restriction_of(viewer.store.state),
   add_enzyme: (viewer, spec) => viewer.add_enzyme(spec),

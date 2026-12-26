@@ -5,6 +5,7 @@
  * computed (or stored) until it is read, so a record with thousands of features pays nothing.
  * @module core/featureSequences
  */
+import { to_one_based_segments } from './coords.js';
 import { gc_content, reverse_complement } from './dna.js';
 import { is_protein_feature } from './featureFilter.js';
 import { feature_length, feature_sequence } from './model.js';
@@ -62,14 +63,7 @@ export function meta_of(record, feature) {
  * @param {import('./model.js').Feature} feature
  */
 export function range_of(feature) {
-  const span = (s) => ({ start: s.start + 1, end: s.end });
-  return {
-    start: feature.start + 1,
-    end: feature.end,
-    length: feature_length(feature),
-    wraps_origin: feature.wraps_origin,
-    segments: feature.segments.map(span),
-  };
+  return to_one_based_segments(feature.segments, feature.wraps_origin);
 }
 
 /**

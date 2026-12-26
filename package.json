@@ -64,14 +64,26 @@
   "keywords": [
     "dna",
     "plasmid",
+    "dna-viewer",
+    "dna-sequence",
     "sequence-viewer",
     "plasmid-viewer",
     "bioinformatics",
+    "synthetic-biology",
+    "molecular-biology",
+    "scientific-visualization",
     "genbank",
     "fasta",
     "snapgene",
+    "embl",
+    "gff3",
     "restriction-enzymes",
-    "web-component"
+    "orf",
+    "web-component",
+    "custom-element",
+    "zero-dependency",
+    "ssr",
+    "typescript"
   ],
   "devDependencies": {
     "@eslint/js": "^9.39.5",

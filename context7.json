@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "fivethree",
+  "description": "Embeddable, zero-dependency DNA and plasmid sequence viewer (<fivethree-view> web component) with Circular, Linear, and Sequence views, built-in sequence analysis, and a DOM-free headless core (fivethree/core) for Node and SSR.",
+  "excludeFolders": ["dist", "site", "test", "node_modules", ".github", "scripts"],
+  "excludeFiles": ["CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "NOTICE", "LICENSE"],
+  "rules": [
+    "HTML attributes use kebab-case (e.g. auto-annotate='false'), JS properties, options, and methods use snake_case (e.g. el.set_view('linear'), el.auto_annotate), and events use dot-separated lowercase (e.g. selection.end, feature.click).",
+    "Public viewer APIs (select, add_feature, feature.range, layers, sparse tracks) use 1-based inclusive coordinates where end < start wraps a circular origin. Stored records (get_record(), feature.start/end/segments) and fivethree/core use 0-based half-open [start, end) coordinates.",
+    "Import 'fivethree/core' for DOM-free parsing, restriction scanning, translation, and auto-annotation in Node, Web Workers, and SSR. Import 'fivethree' only in browser/client-side code.",
+    "Use native customization options (preset, ui, toolbar_items, theme, feature_colors, add_layer, add_track, feature.color, feature.codon_color, CSS custom properties --fivethree-*) instead of reaching into Shadow DOM internals."
+  ]
+}

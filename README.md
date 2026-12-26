@@ -2,11 +2,29 @@
   <img alt="fivethree" src="docs/logo-readme.svg" height="52" />
 </p>
 
-Embeddable, zero-dependency, client-side DNA sequence viewer (`<fivethree-view>`) with Circular,
-Linear, and Sequence views, built-in sequence analysis, and a headless core for Node and SSR.
+<p>
+  <a href="https://github.com/another-parsec/fivethree/actions/workflows/ci.yml"
+    ><img alt="CI" src="https://github.com/another-parsec/fivethree/actions/workflows/ci.yml/badge.svg"
+  /></a>
+  <a href="https://www.npmjs.com/package/fivethree"
+    ><img alt="npm version" src="https://img.shields.io/npm/v/fivethree"
+  /></a>
+  <a href="https://www.npmjs.com/package/fivethree"
+    ><img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen"
+  /></a>
+  <a href="LICENSE"
+    ><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue"
+  /></a>
+</p>
 
-Try the **[live demo](https://another-parsec.github.io/fivethree/)** (sample plasmids, light/dark
-themes, or drop your own files) · [npm](https://www.npmjs.com/package/fivethree)
+Open-source, embeddable, zero-dependency DNA and plasmid sequence viewer (`<fivethree-view>`) with
+Circular, Linear, and Sequence views, built-in sequence analysis, and a DOM-free headless core
+(`fivethree/core`) for Node.js, Web Workers, and SSR.
+
+**[Live Demo & API Playground](https://another-parsec.github.io/fivethree/)** ·
+**[npm](https://www.npmjs.com/package/fivethree)** ·
+**[llms.txt](https://another-parsec.github.io/fivethree/llms.txt)** ·
+**[Agent Skill](skills/fivethree/SKILL.md)**
 
 ![Circular view of pEGFP-N1](docs/screenshot-circular.png)
 
@@ -40,21 +58,48 @@ themes, or drop your own files) · [npm](https://www.npmjs.com/package/fivethree
 - **Bundle size:** `dist/fivethree.min.js` is ~617 KB minified (~202 KB gzipped); `fivethree/core`
   is ~166 KB unminified (~50 KB gzipped).
 
+### Why FiveThree?
+
+Most DNA viewers are either desktop applications, heavyweight React/Redux editors, or basic plasmid
+renderers without sequence analysis. FiveThree is built to drop cleanly into any web app, notebook,
+ELN/LIMS, or server pipeline:
+
+| Capability                    | FiveThree                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| **Runtime dependencies**      | **0** (single self-contained `<fivethree-view>` custom element + Shadow DOM)   |
+| **Framework support**         | Vanilla HTML, React, Next.js, Vue, Svelte, Astro — any framework or none       |
+| **Headless / Node / SSR API** | Built-in `fivethree/core` (DOM-free parsers, writers, analysis, detection)     |
+| **File formats**              | GenBank / ApE, FASTA, SnapGene `.dna`, EMBL, GFF3, raw DNA, `.gz`, multi-rec   |
+| **Scale & privacy**           | 100% client-side (no sequence data leaves the browser); virtualized for Mb DNA |
+| **Extensibility**             | Custom annotation layers, numeric data tracks, per-residue/codon coloring      |
+
 ## Quick start
 
-```html
-<script src="https://unpkg.com/fivethree"></script>
+Paste into any blank `.html` file — no build step or local plasmid file required:
 
-<fivethree-view src="pUC19.gb" preset="minimal" style="height: 360px"></fivethree-view>
+```html
+<script src="https://unpkg.com/fivethree@0.1.2"></script>
+
+<fivethree-view view="linear" style="height: 360px">
+  >mini_construct ATGCGTACGTTAGCTAGCTAGCTAGCTAGCTAGCGGAATTCGCTAGCTAGCTA
+</fivethree-view>
+```
+
+Load a plasmid file and interact programmatically:
+
+```html
+<script src="https://unpkg.com/fivethree@0.1.2"></script>
+
 <fivethree-view
   src="pUC19.gb"
   theme="dark"
   feature-colors='{"promoter":"#e91e63"}'
+  style="height: 460px"
 ></fivethree-view>
 
 <script>
   const el = document.querySelector('fivethree-view');
-  el.select(120, 240); // 1-based inclusive
+  el.addEventListener('load', () => el.select(120, 240)); // 1-based inclusive
   el.addEventListener('feature.click', (e) => console.log(e.detail.feature.name));
 </script>
 ```
@@ -66,7 +111,8 @@ import 'fivethree'; // registers <fivethree-view> (browser only)
 import { parse } from 'fivethree/core'; // headless parsers & analysis (Node / SSR)
 ```
 
-- CDN alternatives: [unpkg](https://unpkg.com/fivethree), [jsDelivr](https://cdn.jsdelivr.net/npm/fivethree).
+- CDN alternatives (pin a version for production, or omit `@0.1.2` for latest):
+  [unpkg](https://unpkg.com/fivethree), [jsDelivr](https://cdn.jsdelivr.net/npm/fivethree).
 - `fivethree` also exports `FivethreeView`, `define(tag?)`, and all `fivethree/core` exports.
 - Standalone stylesheet (if not using injected styles): `fivethree/style` (`dist/fivethree.css`).
 - `<fivethree-view>` is `display: block`, `400px` tall by default, and reflows on resize.
@@ -83,9 +129,13 @@ import { parse } from 'fivethree/core'; // headless parsers & analysis (Node / S
 
 Pass objects via JSON attributes (`feature-colors='{"promoter":"#f00"}'`) or `el.options`.
 
-- **Coordinates:** Public methods, events, `feature.range`, layers, and sparse tracks use **1-based
-  inclusive** `start`/`end` (`end < start` wraps a circular origin). Stored records (`get_record()`,
-  `feature.start`/`end`/`segments`, and `fivethree/core`) use **0-based half-open** coordinates.
+- **Coordinates:** Public viewer APIs (`select`, `get_sequence`, `find`, `add_feature`,
+  `feature.range`, layers, sparse tracks, `get_sites` `start`/`end`/`cut_after`) use **1-based
+  inclusive** coordinates (`end < start` wraps a circular origin). Stored records (`get_record()`,
+  `feature.start`/`end`/`segments`) and `fivethree/core` use **0-based half-open `[start, end)`**
+  coordinates. Use the exported conversion helpers (`to_one_based`, `to_zero_based`,
+  `to_one_based_segments`, `to_zero_based_segments`) when bridging between `fivethree/core` and
+  `<fivethree-view>`.
 - **Live vs. rebuild:** Options marked **Live** apply immediately via attribute, property, or
   `set_<name>()`. Non-live options (and setting `el.options`) rebuild the viewer while keeping the
   loaded record, resetting zoom and selection.
@@ -502,7 +552,8 @@ const features = detect_features(records[0]);
 Exports: `parse`, `detect_features`, `find_sites`, `ENZYMES`, `make_enzyme`, `as_custom_enzyme`,
 `extra_enzymes`, `merge_enzymes`, `normalize_extra`, `LIBRARY`, `find`, `find_motif`,
 `find_peptide`, `find_sequence`, `translate`, `protein_stats`, `reverse_complement`, `write_fasta`,
-`write_genbank`, `compile_residue_colors`, `PROTEASES`, `protease_cut`, `find_protease_cuts`.
+`write_genbank`, `compile_residue_colors`, `PROTEASES`, `protease_cut`, `find_protease_cuts`,
+`to_one_based`, `to_zero_based`, `to_one_based_segments`, `to_zero_based_segments`.
 
 `PROTEASES` defines built-in site-specific proteases (TEV, HRV 3C, thrombin, etc.);
 `protease_cut(record, feature)` and `find_protease_cuts(record, features)` return genomic cut
@@ -541,7 +592,21 @@ Architecture & contributor guide: [ARCHITECTURE.md](ARCHITECTURE.md). See also
 - Auto-annotation is heuristic, not curated—verify the reported identity for each hit.
 - Sequences above `large_sequence` (default 1.5 Mb) skip auto-annotation only.
 
-## License
+## For AI coding agents
+
+FiveThree ships machine-readable documentation and an integration skill so coding agents can wire up
+`<fivethree-view>` and `fivethree/core` accurately on the first try:
+
+- **LLM docs:** [`llms.txt`](https://another-parsec.github.io/fivethree/llms.txt) and
+  [`llms-full.txt`](https://another-parsec.github.io/fivethree/llms-full.txt) (generated from
+  canonical docs on every deploy)
+- **Integration skill:** [`skills/fivethree/SKILL.md`](skills/fivethree/SKILL.md) (with React,
+  Next.js, Vue, Svelte, Node.js, and bioinformatics recipes in `skills/fivethree/references/`)
+- **Type definitions:** [`types/index.d.ts`](types/index.d.ts) and
+  [`types/core.d.ts`](types/core.d.ts)
+
+## License & citation
 
 MIT. UI icons use [Font Awesome Free 6.5.2](https://fontawesome.com/license/free) (CC BY 4.0); see
-[NOTICE](NOTICE).
+[NOTICE](NOTICE). If you use FiveThree in academic work, citation metadata is available in
+[CITATION.cff](CITATION.cff) (or via GitHub's **Cite this repository** button).
