@@ -917,11 +917,11 @@ export async function build_docs_html(root, { asset_prefix = '../docs/' } = {}) 
           <img class="logo-dark" src="${asset_prefix}logo-dark.svg" alt="fivethree" />
         </a>
 
-        <nav class="nav-links" aria-label="Sections">
-          <a href="index.html#viewer-section">Viewer</a>
-          <a href="index.html#use-cases-section">Use Cases</a>
-          <a href="index.html#playground-section">Playground</a>
-          <a href="index.html#api-section">API Reference</a>
+        <nav class="nav-links" aria-label="Pages">
+          <a href="index.html">Viewer</a>
+          <a href="use-cases.html">Use Cases</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">API Reference</a>
           <a class="active" href="docs.html">Docs</a>
         </nav>
 
@@ -1033,21 +1033,34 @@ export async function build_docs_html(root, { asset_prefix = '../docs/' } = {}) 
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
+        const STORAGE_KEY = 'fivethree-site-theme';
         const themeSelect = document.getElementById('theme');
         const prefersDark = matchMedia('(prefers-color-scheme: dark)');
         let mode = 'auto';
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (['auto', 'light', 'dark'].includes(saved)) mode = saved;
+        } catch {
+          // storage unavailable
+        }
 
         function applyTheme(next) {
           mode = next;
           const dark = next === 'dark' || (next === 'auto' && prefersDark.matches);
           document.body.classList.toggle('dark', dark);
+          try {
+            localStorage.setItem(STORAGE_KEY, next);
+          } catch {
+            // storage unavailable
+          }
         }
 
+        themeSelect.value = mode;
         themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
         prefersDark.addEventListener('change', () => {
           if (mode === 'auto') applyTheme('auto');
         });
-        applyTheme('auto');
+        applyTheme(mode);
 
         // Copy buttons on all code blocks
         for (const btn of document.querySelectorAll('.copy-btn')) {

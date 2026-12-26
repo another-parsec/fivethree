@@ -117,6 +117,9 @@ function build_sitemap_xml() {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     `${site_url}/`,
+    `${site_url}/use-cases.html`,
+    `${site_url}/playground.html`,
+    `${site_url}/api.html`,
     `${site_url}/docs.html`,
     `${site_url}/llms.txt`,
     `${site_url}/llms-full.txt`,
@@ -142,13 +145,16 @@ async function assemble() {
   );
 
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  const html = (await readFile(path.join(root, 'examples/index.html'), 'utf8'))
-    .replaceAll('../docs/', 'docs/')
-    .replace('../dist/fivethree.js', 'dist/fivethree.min.js');
+  const html_pages = ['index.html', 'use-cases.html', 'playground.html', 'api.html'];
 
   await mkdir(path.join(site, 'dist'), { recursive: true });
   await mkdir(path.join(site, 'docs'), { recursive: true });
-  await writeFile(path.join(site, 'index.html'), html);
+  for (const page of html_pages) {
+    const html = (await readFile(path.join(root, 'examples', page), 'utf8'))
+      .replaceAll('../docs/', 'docs/')
+      .replace('../dist/fivethree.js', 'dist/fivethree.min.js');
+    await writeFile(path.join(site, page), html);
+  }
   await write_docs_html(root, path.join(site, 'docs.html'), { asset_prefix: 'docs/' });
   await writeFile(path.join(site, '.nojekyll'), '');
   await writeFile(path.join(site, 'llms.txt'), build_llms_txt(pkg));
@@ -156,6 +162,8 @@ async function assemble() {
   await writeFile(path.join(site, 'robots.txt'), build_robots_txt());
   await writeFile(path.join(site, 'sitemap.xml'), build_sitemap_xml());
   await cp(path.join(root, 'examples/samples.js'), path.join(site, 'samples.js'));
+  await cp(path.join(root, 'examples/site.css'), path.join(site, 'site.css'));
+  await cp(path.join(root, 'examples/site.js'), path.join(site, 'site.js'));
   await cp(path.join(root, 'dist/fivethree.min.js'), path.join(site, 'dist/fivethree.min.js'));
   for (const file of assets) {
     await cp(path.join(root, 'docs', file), path.join(site, 'docs', file));

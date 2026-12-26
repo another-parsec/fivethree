@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Use Cases &amp; Embeds — fivethree</title>
+    <meta
+      name="description"
+      content="Live examples of embedding <fivethree-view> in articles, ELNs, plasmid repositories, cloning tools, protein QC dashboards, and custom-themed web apps."
+    />
+    <link rel="canonical" href="https://another-parsec.github.io/fivethree/use-cases.html" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../docs/icon-light.svg"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../docs/icon-dark.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <script src="../dist/fivethree.js"></script>
+    <script src="samples.js"></script>
+    <script src="site.js"></script>
+    <style>
+      .uc-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .uc-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .uc-tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .uc-summary {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      .uc-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+        align-items: stretch;
+      }
+
+      @media (max-width: 980px) {
+        .uc-body {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .uc-preview {
+        padding: 20px;
+        background: var(--bg);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      @media (max-width: 980px) {
+        .uc-preview {
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+        }
+      }
+
+      .uc-code-pane {
+        display: flex;
+        flex-direction: column;
+        background: var(--code-bg);
+      }
+
+      .uc-code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .uc-code-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .uc-code-pre {
+        margin: 0;
+        padding: 14px;
+        flex: 1;
+        overflow: auto;
+        font: 12px/1.6 var(--mono);
+        color: var(--text);
+        white-space: pre;
+      }
+
+      .uc-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        border-top: 1px solid var(--line);
+        background: var(--panel);
+      }
+
+      .uc-tag {
+        font: 500 11px/1 var(--mono);
+        padding: 4px 7px;
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--muted);
+        border: 1px solid var(--line);
+      }
+
+      /* Mockup: Journal / Paper Figure */
+      .mock-paper {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .mock-paper-kicker {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .mock-paper h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .mock-paper p {
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .mock-paper-fig {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 8px;
+        background: var(--bg);
+      }
+
+      .mock-paper-fig fivethree-view {
+        width: 100%;
+        height: 340px;
+      }
+
+      .mock-paper-caption {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .mock-paper-caption strong {
+        color: var(--text);
+      }
+
+      /* Mockup: Plasmid Repository Card */
+      .mock-catalog {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .mock-catalog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .mock-catalog-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .mock-catalog-title strong {
+        font-size: 15px;
+      }
+
+      .mock-catalog-id {
+        font: 500 11.5px var(--mono);
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+      }
+
+      .mock-catalog-meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .mock-catalog-meta span strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .mock-catalog fivethree-view {
+        width: 100%;
+        height: 360px;
+      }
+
+      .mock-catalog-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 9px 14px;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Mockup: Cloning & Digest Planner */
+      .mock-cloning {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .mock-cloning-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .mock-cloning fivethree-view {
+        width: 100%;
+        height: 340px;
+      }
+
+      .mock-site-strip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        border-top: 1px solid var(--line);
+        background: var(--panel);
+        font-size: 12px;
+      }
+
+      .mock-site-chip {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--text);
+        font: 500 11.5px/1 var(--mono);
+        padding: 5px 8px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .mock-site-chip:hover {
+        border-color: var(--line-strong);
+        background: var(--surface-hover);
+      }
+
+      /* Mockup: Protein / Construct QC */
+      .mock-protein {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .mock-protein-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .mock-protein-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-right: 4px;
+      }
+
+      .mock-protein fivethree-view {
+        width: 100%;
+        height: 360px;
+      }
+
+      /* Mockup: Custom Branded App */
+      .mock-branded {
+        background: #0f172a;
+        color: #e2e8f0;
+        border: 1px solid #1e293b;
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      }
+
+      .mock-branded-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        background: linear-gradient(90deg, #1e1b4b 0%, #0f172a 100%);
+        border-bottom: 1px solid #1e293b;
+        font-size: 12.5px;
+      }
+
+      .mock-branded-head strong {
+        color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+
+      .mock-branded-pill {
+        font: 500 11px var(--mono);
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(99, 102, 241, 0.2);
+        color: #a5b4fc;
+        border: 1px solid rgba(129, 140, 248, 0.35);
+      }
+
+      .mock-branded fivethree-view {
+        width: 100%;
+        height: 370px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="fivethree">
+          <img class="logo-light" src="../docs/logo-light.svg" alt="fivethree" />
+          <img class="logo-dark" src="../docs/logo-dark.svg" alt="fivethree" />
+        </a>
+
+        <nav class="nav-links" aria-label="Pages">
+          <a href="index.html">Viewer</a>
+          <a class="active" href="use-cases.html">Use Cases</a>
+          <a href="playground.html">Playground</a>
+          <a href="api.html">API Reference</a>
+          <a href="docs.html">Docs</a>
+        </nav>
+
+        <div class="topbar-right">
+          <select id="theme" class="theme-select" aria-label="Theme">
+            <option value="auto">Theme: Auto</option>
+            <option value="light">Theme: Light</option>
+            <option value="dark">Theme: Dark</option>
+          </select>
+
+          <a
+            class="icon-link"
+            href="https://www.npmjs.com/package/fivethree"
+            target="_blank"
+            rel="noopener"
+          >
+            npm
+          </a>
+
+          <a
+            class="icon-link"
+            href="https://github.com/another-parsec/fivethree"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section>
+        <div class="section-head">
+          <h1>Use Cases &amp; Embeds</h1>
+          <p class="section-sub">
+            Drop <code>&lt;fivethree-view&gt;</code> into articles, LIMS cards, cloning tools, or
+            custom-themed apps with a single tag.
+          </p>
+        </div>
+
+        <div class="uc-card">
+          <div class="uc-bar">
+            <div id="uc-tabs" class="uc-tabs" role="tablist" aria-label="Embedding use cases"></div>
+            <span id="uc-summary" class="uc-summary"></span>
+          </div>
+
+          <div class="uc-body">
+            <div id="uc-preview" class="uc-preview"></div>
+            <div class="uc-code-pane">
+              <div class="uc-code-head">
+                <span class="uc-code-label">Embed snippet</span>
+                <button id="uc-copy" class="btn" type="button">Copy</button>
+              </div>
+              <pre id="uc-code" class="uc-code-pre"></pre>
+              <div id="uc-tags" class="uc-tags"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>fivethree · Zero-dependency DNA sequence viewer · MIT License</span>
+        <div class="footer-links">
+          <a href="https://github.com/another-parsec/fivethree" target="_blank" rel="noopener"
+            >GitHub</a
+          >
+          <a href="docs.html">Documentation</a>
+          <a
+            href="https://github.com/another-parsec/fivethree/issues"
+            target="_blank"
+            rel="noopener"
+            >Issues</a
+          >
+          <a href="https://www.npmjs.com/package/fivethree" target="_blank" rel="noopener">npm</a>
+          <a href="llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const samples = window.FIVETHREE_SAMPLES;
+        const { init_theme, escape_html } = window.FivethreeSite;
+        const ucTabsEl = document.getElementById('uc-tabs');
+        const ucSummaryEl = document.getElementById('uc-summary');
+        const ucPreviewEl = document.getElementById('uc-preview');
+        const ucCodeEl = document.getElementById('uc-code');
+        const ucTagsEl = document.getElementById('uc-tags');
+        const ucCopyBtn = document.getElementById('uc-copy');
+
+        let activeUseCase = null;
+        let activeUseCaseViewer = null;
+
+        const theme = init_theme((mode) => {
+          if (activeUseCaseViewer && activeUseCaseViewer.set_theme && !activeUseCase?.lockedTheme) {
+            activeUseCaseViewer.set_theme(mode);
+          }
+        });
+
+        if (!samples || !customElements.get('fivethree-view')) {
+          ucPreviewEl.innerHTML =
+            '<div class="build-hint">Build the library first: <code>npm install && npm run build</code>, then reload this page.</div>';
+          return;
+        }
+
+        const USE_CASES = [
+          {
+            id: 'paper',
+            label: 'Paper / Notebook Figure',
+            summary: 'Borderless inline plasmid figure inside an article or ELN entry.',
+            tags: ['preset="minimal"', 'background="transparent"', 'feature.click'],
+            code: `<figure class="article-figure">
+  <fivethree-view
+    id="fig2"
+    src="pEGFP-N1.gb"
+    view="circular"
+    preset="minimal"
+    background="transparent"
+    style="height: 340px"
+  ></fivethree-view>
+  <figcaption id="fig2-cap">
+    Figure 2. pEGFP-N1 expression vector.
+  </figcaption>
+</figure>
+
+<script>
+  const el = document.getElementById('fig2');
+  el.addEventListener('feature.click', (e) => {
+    const f = e.detail.feature;
+    document.getElementById('fig2-cap').textContent =
+      \`\${f.name} (\${f.range.start}..\${f.range.end}, \${f.length} bp)\`;
+  });
+<\/script>`,
+            mount(container, themeMode) {
+              container.innerHTML = `
+                <article class="mock-paper">
+                  <div class="mock-paper-kicker">Results · Reporter Construct</div>
+                  <h3>Constitutive EGFP expression under the CMV immediate-early promoter</h3>
+                  <p>
+                    To verify cytosolic expression in mammalian cells, we cloned enhanced GFP downstream
+                    of the human CMV promoter (Fig. 2). Click any annotated feature on the map to inspect
+                    its coordinates inline without leaving the article.
+                  </p>
+                  <div class="mock-paper-fig">
+                    <fivethree-view view="circular" preset="minimal" background="transparent"></fivethree-view>
+                  </div>
+                  <div class="mock-paper-caption">
+                    <span><strong>Figure 2.</strong> pEGFP-N1 (4,733 bp, circular)</span>
+                    <span id="uc-paper-readout">Click a feature to inspect coordinates</span>
+                  </div>
+                </article>`;
+              const el = container.querySelector('fivethree-view');
+              const readout = container.querySelector('#uc-paper-readout');
+              el.set_theme(themeMode);
+              el.addEventListener('feature.click', (e) => {
+                const f = e.detail?.feature;
+                if (f) {
+                  readout.textContent = `${f.name} · ${f.range.start}..${f.range.end} (${f.length} bp)`;
+                }
+              });
+              const sample = samples['pEGFP-N1'];
+              el.load(sample.text, { file_name: sample.file });
+              return el;
+            },
+          },
+          {
+            id: 'catalog',
+            label: 'Plasmid Repository Card',
+            summary: 'LIMS or registry card with a slim custom toolbar and live selection stats.',
+            tags: ['toolbar_items', 'readonly', 'selection.end'],
+            code: `<fivethree-view
+  id="repo-viewer"
+  src="pACYC184.gb"
+  view="circular"
+  readonly
+  panel="false"
+  feature-list="false"
+  style="height: 360px"
+></fivethree-view>
+
+<script>
+  const el = document.getElementById('repo-viewer');
+  el.set_toolbar_items([
+    'view_switcher',
+    'spacer',
+    'search',
+    'download',
+  ]);
+  el.addEventListener('selection.end', (e) => {
+    const sel = e.detail;
+    console.log(sel ? \`\${sel.start}..\${sel.end} (\${sel.length} bp)\` : 'Cleared');
+  });
+<\/script>`,
+            mount(container, themeMode) {
+              container.innerHTML = `
+                <div class="mock-catalog">
+                  <div class="mock-catalog-head">
+                    <div class="mock-catalog-title">
+                      <strong>pACYC184</strong>
+                      <span class="mock-catalog-id">#PLM-0184</span>
+                    </div>
+                    <div class="mock-catalog-meta">
+                      <span><strong>Resistance:</strong> CmR / TetR</span>
+                      <span><strong>Origin:</strong> p15A (low copy)</span>
+                      <span><strong>Size:</strong> 4,245 bp</span>
+                    </div>
+                  </div>
+                  <fivethree-view view="circular" readonly panel="false" feature-list="false"></fivethree-view>
+                  <div class="mock-catalog-foot">
+                    <span id="uc-catalog-sel">Select a feature or drag a range to inspect sequence stats</span>
+                    <span>Click views above to switch Circular / Linear / Sequence</span>
+                  </div>
+                </div>`;
+              const el = container.querySelector('fivethree-view');
+              const selEl = container.querySelector('#uc-catalog-sel');
+              el.set_theme(themeMode);
+              el.set_toolbar_items(['view_switcher', 'spacer', 'search', 'download']);
+              el.addEventListener('selection.end', (e) => {
+                const s = e.detail;
+                if (!s) {
+                  selEl.textContent = 'Selection cleared';
+                  return;
+                }
+                const gc = s.dna
+                  ? (((s.dna.match(/[GC]/gi) || []).length / s.dna.length) * 100).toFixed(1)
+                  : '—';
+                selEl.textContent = `Selected ${s.start}..${s.end} · ${s.length} bp · GC ${gc}%`;
+              });
+              const sample = samples['pACYC184'];
+              el.load(sample.text, { file_name: sample.file });
+              return el;
+            },
+          },
+          {
+            id: 'cloning',
+            label: 'Cloning & Digest Planner',
+            summary: 'Host-app enzyme controls driving restriction overlays and jump-to-cut chips.',
+            tags: ['set_restriction()', 'get_sites()', 'select()'],
+            code: `<fivethree-view
+  id="digest"
+  src="pUC19.gb"
+  view="linear"
+  readonly
+  panel="false"
+  feature-list="false"
+  style="height: 340px"
+></fivethree-view>
+
+<script>
+  const el = document.getElementById('digest');
+  el.set_ui({ toolbar: false });
+  el.set_restriction({ show: true, filter: 'unique' });
+
+  el.addEventListener('load', () => {
+    const sites = el.get_sites();
+    console.log(sites.map((s) => \`\${s.name} @ \${s.cut}\`));
+  });
+<\/script>`,
+            mount(container, themeMode) {
+              container.innerHTML = `
+                <div class="mock-cloning">
+                  <div class="mock-cloning-bar">
+                    <div class="pill-group">
+                      <button class="pill active" data-uc-filter="unique" type="button">Unique cutters</button>
+                      <button class="pill" data-uc-filter="double" type="button">Double cutters</button>
+                      <button class="pill" data-uc-filter="common" type="button">Common cloning</button>
+                    </div>
+                    <span id="uc-cloning-count" class="sample-note"></span>
+                  </div>
+                  <fivethree-view view="linear" readonly panel="false" feature-list="false"></fivethree-view>
+                  <div id="uc-site-strip" class="mock-site-strip"></div>
+                </div>`;
+              const el = container.querySelector('fivethree-view');
+              const countEl = container.querySelector('#uc-cloning-count');
+              const stripEl = container.querySelector('#uc-site-strip');
+              el.set_theme(themeMode);
+              el.set_ui({ toolbar: false });
+              el.set_restriction({ show: true, filter: 'unique' });
+
+              function refreshSites() {
+                const sites = el.get_sites ? el.get_sites() : [];
+                countEl.textContent = `${sites.length} cut site${sites.length === 1 ? '' : 's'}`;
+                stripEl.innerHTML = '';
+                const label = document.createElement('span');
+                label.className = 'mock-protein-label';
+                label.textContent = 'Jump to site:';
+                stripEl.append(label);
+                for (const s of sites.slice(0, 10)) {
+                  const chip = document.createElement('button');
+                  chip.type = 'button';
+                  chip.className = 'mock-site-chip';
+                  const pos = (s.start ?? s.cut ?? 0) + 1;
+                  const end = Math.max(pos, s.end ?? pos);
+                  chip.textContent = `${s.name} (${pos})`;
+                  chip.addEventListener('click', () => el.select(pos, end));
+                  stripEl.append(chip);
+                }
+                if (sites.length > 10) {
+                  const more = document.createElement('span');
+                  more.className = 'sample-note';
+                  more.textContent = `+${sites.length - 10} more`;
+                  stripEl.append(more);
+                }
+              }
+
+              for (const btn of container.querySelectorAll('[data-uc-filter]')) {
+                btn.addEventListener('click', () => {
+                  for (const b of container.querySelectorAll('[data-uc-filter]')) {
+                    b.classList.toggle('active', b === btn);
+                  }
+                  el.set_restriction({ show: true, filter: btn.dataset.ucFilter });
+                  refreshSites();
+                });
+              }
+
+              el.addEventListener('load', refreshSites);
+              const sample = samples['pUC19'];
+              el.load(sample.text, { file_name: sample.file });
+              return el;
+            },
+          },
+          {
+            id: 'protein',
+            label: 'Protein & Construct QC',
+            summary: 'Sequence view with translations, protease cuts, and domain jump pills.',
+            tags: ['view="sequence"', 'translations', 'select_feature()'],
+            code: `<fivethree-view
+  id="qc-viewer"
+  src="fusion.gb"
+  view="sequence"
+  preset="minimal"
+  translations="true"
+  complement="false"
+  style="height: 360px"
+></fivethree-view>
+
+<script>
+  const el = document.getElementById('qc-viewer');
+  el.addEventListener('load', () => {
+    const domains = el.get_features();
+    const tev = domains.find((f) => f.name.includes('TEV'));
+    if (tev) el.select_feature(tev.id);
+  });
+<\/script>`,
+            mount(container, themeMode) {
+              container.innerHTML = `
+                <div class="mock-protein">
+                  <div id="uc-domain-bar" class="mock-protein-bar">
+                    <span class="mock-protein-label">Construct domains:</span>
+                  </div>
+                  <fivethree-view
+                    view="sequence"
+                    preset="minimal"
+                    translations="true"
+                    complement="false"
+                  ></fivethree-view>
+                </div>`;
+              const el = container.querySelector('fivethree-view');
+              const bar = container.querySelector('#uc-domain-bar');
+              el.set_theme(themeMode);
+              el.addEventListener('load', () => {
+                const features = el
+                  .get_features()
+                  .filter((f) => f.name !== 'His-TEV-EGFP-3C-Strep');
+                for (const f of features) {
+                  const chip = document.createElement('button');
+                  chip.type = 'button';
+                  chip.className = 'mock-site-chip';
+                  chip.textContent = f.name;
+                  chip.addEventListener('click', () => el.select_feature(f.id));
+                  bar.append(chip);
+                }
+                const tev = features.find((f) => f.name.includes('TEV'));
+                if (tev) el.select_feature(tev.id);
+              });
+              const sample = samples['Tagged fusion protein'];
+              el.load(sample.text, { file_name: sample.file });
+              return el;
+            },
+          },
+          {
+            id: 'branded',
+            label: 'Custom Branded App',
+            summary:
+              'Match a host dark dashboard using theme tokens, selection_color, and feature_colors.',
+            tags: ['theme={ mode, colors }', 'selection_color', 'feature_colors'],
+            lockedTheme: true,
+            code: `<fivethree-view
+  id="branded-viewer"
+  src="pEGFP-N1.gb"
+  view="linear"
+  readonly
+  panel="false"
+  feature-list="false"
+  selection-color="#818cf8"
+  feature-height="22"
+  feature-colors='{"promoter":"#f43f5e","fluorescent":"#34d399"}'
+  style="height: 370px"
+></fivethree-view>
+
+<script>
+  const el = document.getElementById('branded-viewer');
+  el.set_theme({
+    mode: 'dark',
+    colors: {
+      canvas: '#0f172a',
+      surface: '#1e293b',
+      border: '#334155',
+    },
+  });
+  el.set_toolbar_items(['record_info', 'spacer', 'view_switcher']);
+<\/script>`,
+            mount(container) {
+              container.innerHTML = `
+                <div class="mock-branded">
+                  <div class="mock-branded-head">
+                    <strong>Acme Bio · Construct Studio</strong>
+                    <span class="mock-branded-pill">Custom Theme Tokens</span>
+                  </div>
+                  <fivethree-view
+                    view="linear"
+                    readonly
+                    panel="false"
+                    feature-list="false"
+                    selection-color="#818cf8"
+                    feature-height="22"
+                    feature-colors='{"promoter":"#f43f5e","fluorescent":"#34d399","origin":"#fbbf24"}'
+                  ></fivethree-view>
+                </div>`;
+              const el = container.querySelector('fivethree-view');
+              el.set_theme({
+                mode: 'dark',
+                colors: {
+                  canvas: '#0f172a',
+                  surface: '#1e293b',
+                  border: '#334155',
+                },
+              });
+              el.set_toolbar_items(['record_info', 'spacer', 'view_switcher']);
+              const sample = samples['pEGFP-N1'];
+              el.load(sample.text, { file_name: sample.file });
+              return el;
+            },
+          },
+        ];
+
+        function selectUseCase(uc) {
+          if (activeUseCaseViewer && activeUseCaseViewer.destroy) {
+            activeUseCaseViewer.destroy();
+          }
+          activeUseCase = uc;
+          ucSummaryEl.textContent = uc.summary;
+          ucCodeEl.textContent = uc.code;
+          ucTagsEl.innerHTML = uc.tags
+            .map((tag) => `<span class="uc-tag">${escape_html(tag)}</span>`)
+            .join('');
+          for (const btn of ucTabsEl.querySelectorAll('.pill')) {
+            const active = btn.dataset.usecase === uc.id;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', String(active));
+          }
+          activeUseCaseViewer = uc.mount(ucPreviewEl, theme.get());
+        }
+
+        for (const uc of USE_CASES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill';
+          btn.dataset.usecase = uc.id;
+          btn.setAttribute('role', 'tab');
+          btn.textContent = uc.label;
+          btn.addEventListener('click', () => selectUseCase(uc));
+          ucTabsEl.append(btn);
+        }
+
+        ucCopyBtn.addEventListener('click', async () => {
+          if (!activeUseCase) return;
+          try {
+            await navigator.clipboard.writeText(activeUseCase.code);
+            const prev = ucCopyBtn.textContent;
+            ucCopyBtn.textContent = 'Copied';
+            setTimeout(() => (ucCopyBtn.textContent = prev), 1200);
+          } catch {
+            // Clipboard unavailable
+          }
+        });
+
+        const paramUseCase = new URLSearchParams(location.search).get('usecase');
+        const initialUseCase = USE_CASES.find((u) => u.id === paramUseCase) || USE_CASES[0];
+        selectUseCase(initialUseCase);
+      });
+    </script>
+  </body>
+</html>

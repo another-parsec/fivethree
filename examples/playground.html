@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interactive Playground — fivethree</title>
+    <meta
+      name="description"
+      content="Test <fivethree-view> APIs live: numeric data tracks, custom annotation layers, per-codon coloring, restriction enzymes, ORFs, and IUPAC/peptide search."
+    />
+    <link rel="canonical" href="https://another-parsec.github.io/fivethree/playground.html" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../docs/icon-light.svg"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../docs/icon-dark.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <script src="../dist/fivethree.js"></script>
+    <script src="samples.js"></script>
+    <script src="site.js"></script>
+    <style>
+      .playground-grid {
+        display: grid;
+        grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      @media (max-width: 980px) {
+        .playground-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .pg-panel {
+        display: flex;
+        flex-direction: column;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        min-height: clamp(560px, calc(100vh - 210px), 780px);
+      }
+
+      .pg-recipes {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .pg-recipes .pill {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .pg-desc {
+        padding: 10px 14px 0;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      .pg-editor-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 14px;
+        gap: 10px;
+      }
+
+      textarea.code-input {
+        flex: 1;
+        min-height: 220px;
+        width: 100%;
+        resize: vertical;
+        padding: 12px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--text);
+        background: var(--code-bg);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        outline: none;
+        tab-size: 2;
+      }
+
+      textarea.code-input:focus {
+        border-color: var(--line-strong);
+      }
+
+      .pg-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .pg-sample-tag {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .pg-console {
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        height: 165px;
+      }
+
+      .pg-console-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font: 500 12px var(--font);
+        padding: 4px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      .tab-btn.active {
+        color: var(--text);
+        background: var(--panel);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      .tab-clear {
+        margin-left: auto;
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font: 11.5px var(--font);
+        cursor: pointer;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+
+      .tab-clear:hover {
+        color: var(--text);
+        background: var(--surface-hover);
+      }
+
+      .pg-log {
+        flex: 1;
+        overflow: auto;
+        padding: 8px 12px;
+        font: 12px/1.5 var(--mono);
+        background: var(--code-bg);
+      }
+
+      .log-line {
+        padding: 2px 0;
+        border-bottom: 1px dashed color-mix(in srgb, var(--line) 60%, transparent);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .log-line:last-child {
+        border-bottom: none;
+      }
+
+      .log-line.err {
+        color: var(--err-text);
+        background: var(--err-bg);
+        padding: 4px 6px;
+        border-radius: 4px;
+        border-bottom: none;
+      }
+
+      .log-line .ev-name {
+        color: var(--badge-text);
+        font-weight: 500;
+      }
+
+      .log-empty {
+        color: var(--faint);
+        font-family: var(--font);
+        font-size: 12px;
+      }
+
+      .pg-viewer-wrap {
+        min-height: clamp(560px, calc(100vh - 210px), 780px);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .pg-viewer-wrap fivethree-view {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="fivethree">
+          <img class="logo-light" src="../docs/logo-light.svg" alt="fivethree" />
+          <img class="logo-dark" src="../docs/logo-dark.svg" alt="fivethree" />
+        </a>
+
+        <nav class="nav-links" aria-label="Pages">
+          <a href="index.html">Viewer</a>
+          <a href="use-cases.html">Use Cases</a>
+          <a class="active" href="playground.html">Playground</a>
+          <a href="api.html">API Reference</a>
+          <a href="docs.html">Docs</a>
+        </nav>
+
+        <div class="topbar-right">
+          <select id="theme" class="theme-select" aria-label="Theme">
+            <option value="auto">Theme: Auto</option>
+            <option value="light">Theme: Light</option>
+            <option value="dark">Theme: Dark</option>
+          </select>
+
+          <a
+            class="icon-link"
+            href="https://www.npmjs.com/package/fivethree"
+            target="_blank"
+            rel="noopener"
+          >
+            npm
+          </a>
+
+          <a
+            class="icon-link"
+            href="https://github.com/another-parsec/fivethree"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section>
+        <div class="section-head">
+          <h1>Interactive Playground</h1>
+          <p class="section-sub">
+            Pick a recipe or edit the code to test <code>&lt;fivethree-view&gt;</code> live. Press
+            <code>⌘/Ctrl + Enter</code> to run.
+          </p>
+        </div>
+
+        <div class="playground-grid">
+          <div class="pg-panel">
+            <div id="pg-recipes" class="pg-recipes"></div>
+            <div id="pg-desc" class="pg-desc"></div>
+
+            <div class="pg-editor-wrap">
+              <textarea
+                id="pg-code"
+                class="code-input"
+                spellcheck="false"
+                aria-label="Playground JavaScript"
+              ></textarea>
+              <div class="pg-actions">
+                <button id="pg-run" class="btn btn-primary" type="button">Run</button>
+                <button id="pg-reset" class="btn" type="button">Reset</button>
+                <button id="pg-copy" class="btn" type="button">Copy</button>
+                <span id="pg-sample-tag" class="pg-sample-tag"></span>
+              </div>
+            </div>
+
+            <div class="pg-console">
+              <div class="pg-console-bar">
+                <button class="tab-btn active" data-console-tab="console" type="button">
+                  Console
+                </button>
+                <button class="tab-btn" data-console-tab="events" type="button">
+                  Events (<span id="pg-ev-count">0</span>)
+                </button>
+                <button id="pg-clear-log" class="tab-clear" type="button">Clear</button>
+              </div>
+              <div id="pg-log" class="pg-log"></div>
+            </div>
+          </div>
+
+          <div class="viewer-card pg-viewer-wrap">
+            <fivethree-view id="playground-viewer" view="linear" panel="false"></fivethree-view>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>fivethree · Zero-dependency DNA sequence viewer · MIT License</span>
+        <div class="footer-links">
+          <a href="https://github.com/another-parsec/fivethree" target="_blank" rel="noopener"
+            >GitHub</a
+          >
+          <a href="docs.html">Documentation</a>
+          <a
+            href="https://github.com/another-parsec/fivethree/issues"
+            target="_blank"
+            rel="noopener"
+            >Issues</a
+          >
+          <a href="https://www.npmjs.com/package/fivethree" target="_blank" rel="noopener">npm</a>
+          <a href="llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const samples = window.FIVETHREE_SAMPLES;
+        const { init_theme, escape_html } = window.FivethreeSite;
+        const pgViewer = document.getElementById('playground-viewer');
+        const pgRecipesEl = document.getElementById('pg-recipes');
+        const pgDescEl = document.getElementById('pg-desc');
+        const pgCodeEl = document.getElementById('pg-code');
+        const pgSampleTag = document.getElementById('pg-sample-tag');
+        const pgLogEl = document.getElementById('pg-log');
+        const pgEvCountEl = document.getElementById('pg-ev-count');
+
+        const theme = init_theme((mode) => {
+          if (pgViewer && pgViewer.set_theme) pgViewer.set_theme(mode);
+        });
+
+        if (!samples || !customElements.get('fivethree-view')) {
+          pgViewer.parentElement.innerHTML =
+            '<div class="build-hint">Build the library first: <code>npm install && npm run build</code>, then reload this page.</div>';
+          return;
+        }
+
+        let activeConsoleTab = 'console';
+        const consoleLogs = [];
+        const eventLogs = [];
+        let pgLoadedSample = null;
+
+        const RECIPES = [
+          {
+            id: 'tracks',
+            label: 'Data tracks (GC%)',
+            sample: 'pEGFP-N1',
+            desc: 'Compute a sliding-window GC% track and render it as an area plot above the sequence.',
+            code: `el.set_view('linear');
+el.set_zoom(null);
+
+// Compute 50 bp sliding-window GC%
+const { dna } = el.get_sequence();
+const win = 50;
+const gc = new Float32Array(dna.length);
+for (let i = 0; i < dna.length; i++) {
+  const start = Math.max(0, i - (win >> 1));
+  const slice = dna.slice(start, start + win);
+  const count = (slice.match(/[GC]/gi) || []).length;
+  gc[i] = (count / slice.length) * 100;
+}
+
+el.add_track({
+  id: 'gc-area',
+  name: 'GC%',
+  type: 'area',
+  placement: 'above',
+  height: 48,
+  min: 20,
+  max: 80,
+  baseline: 50,
+  unit: '%',
+  color: '#3b82f6',
+  values: gc,
+});
+
+log('Added GC% track over', dna.length, 'bp');`,
+          },
+          {
+            id: 'layers',
+            label: 'Layers & marks',
+            sample: 'pEGFP-N1',
+            desc: 'Overlay custom regions, brackets, feature-attached labels, and junction markers without mutating the record.',
+            code: `el.set_view('linear');
+el.add_layer({ id: 'domains', name: 'Domains', placement: 'above' });
+
+el.add_annotation('domains', {
+  kind: 'region',
+  start: 600,
+  end: 1350,
+  text: 'Reporter cassette',
+  detail: 'CMV + EGFP',
+  color: '#6366f1',
+});
+
+el.add_annotation('domains', {
+  kind: 'bracket',
+  start: 679,
+  end: 1398,
+  text: 'EGFP ORF',
+});
+
+el.add_annotation('domains', {
+  kind: 'junction',
+  after: 678,
+  text: 'Start',
+  glyph: 'caret',
+});
+
+el.select(600, 1400);
+log('Active layers:', el.get_layers().map((l) => l.id));`,
+          },
+          {
+            id: 'features',
+            label: 'Features & colors',
+            sample: 'Tagged fusion protein',
+            desc: 'Query features, mutate properties live, and apply per-codon coloring in Sequence view.',
+            code: `el.set_view('sequence');
+el.set_translations(true);
+
+const cds = el.get_features({ type: 'CDS' })[0];
+if (cds) {
+  // Highlight cysteines (amber) and histidines (violet) per codon
+  cds.codon_color = (i, { aa }) => {
+    if (aa === 'C') return '#f59e0b';
+    if (aa === 'H') return '#8b5cf6';
+    return null;
+  };
+  el.select_feature(cds.id);
+  log('Colored codons on:', cds.name, '(' + cds.meta.aa_length + ' aa)');
+}
+
+// Add a custom primer feature
+const p = el.add_feature({
+  start: 1,
+  end: 24,
+  strand: 1,
+  type: 'primer_bind',
+  name: 'Demo_Fwd',
+  color: '#e11d48',
+});
+log('Added primer:', p.name, 'Tm ≈', p.meta.tm?.toFixed(1) + '°C');`,
+          },
+          {
+            id: 'restriction',
+            label: 'Restriction & ORFs',
+            sample: 'pUC19',
+            desc: 'Show unique restriction cuts, register a custom enzyme, and overlay predicted open reading frames.',
+            code: `el.set_view('circular');
+el.set_rotation(30);
+
+// Add a custom enzyme with ^ marking the cut position
+el.add_enzyme({ name: 'DemoI', site: 'GAA^TTC' });
+el.set_restriction({ show: true, filter: 'unique' });
+el.set_orf({ show: true, min_length: 100, strands: 'both' });
+
+log('Unique restriction sites:', el.get_sites().length);
+log('Detected ORFs (>=100 aa):', el.get_orfs().length);`,
+          },
+          {
+            id: 'search',
+            label: 'Sequence search',
+            sample: 'pEGFP-N1',
+            desc: 'Run IUPAC DNA and six-frame peptide searches via el.find() and annotate the top hit.',
+            code: `el.set_view('linear');
+
+// Exact IUPAC DNA search (EcoRI site)
+const ecoRI = el.find('GAATTC');
+log('EcoRI matches:', ecoRI);
+
+// Six-frame peptide search (EGFP N-terminal motif)
+const chromophore = el.find('VSKGEELFT', { protein: true });
+log('Peptide hit:', chromophore[0]);
+
+if (chromophore[0]) {
+  const hit = el.add_feature({
+    ...chromophore[0],
+    name: 'EGFP N-term hit',
+    type: 'misc_feature',
+    color: '#10b981',
+  });
+  el.select_feature(hit.id);
+}`,
+          },
+          {
+            id: 'views',
+            label: 'Selection & UI',
+            sample: 'pACYC184',
+            desc: 'Select an origin-spanning range, inspect its sequence/translation, and customize appearance live.',
+            code: `el.set_view('circular');
+
+// Select across the circular origin (end < start wraps origin)
+el.select(4150, 120);
+const seq = el.get_sequence();
+log('Wrapped selection:', seq.start + '..' + seq.end, '(' + seq.length + ' bp)');
+log('First 36 bp:', seq.dna.slice(0, 36));
+
+// Customize selection highlight color live
+el.set_selection_color('#0ea5e9');
+el.set_feature_height(22);`,
+          },
+        ];
+
+        let activeRecipe = RECIPES[0];
+
+        function formatArg(val) {
+          if (typeof val === 'string') return val;
+          try {
+            return JSON.stringify(val, null, 2);
+          } catch {
+            return String(val);
+          }
+        }
+
+        function renderLogs() {
+          const list = activeConsoleTab === 'console' ? consoleLogs : eventLogs;
+          pgEvCountEl.textContent = String(eventLogs.length);
+          if (!list.length) {
+            pgLogEl.innerHTML =
+              activeConsoleTab === 'console'
+                ? '<div class="log-empty">Click Run to execute the snippet above.</div>'
+                : '<div class="log-empty">Interact with the viewer (click features, drag to select, switch views) to see events.</div>';
+            return;
+          }
+          pgLogEl.innerHTML = list
+            .map((item) => {
+              if (item.err) return `<div class="log-line err">${escape_html(item.text)}</div>`;
+              if (item.event) {
+                return `<div class="log-line"><span class="ev-name">${escape_html(item.event)}</span> ${escape_html(item.text)}</div>`;
+              }
+              return `<div class="log-line">${escape_html(item.text)}</div>`;
+            })
+            .join('');
+          pgLogEl.scrollTop = pgLogEl.scrollHeight;
+        }
+
+        function pushConsole(...args) {
+          consoleLogs.push({ text: args.map(formatArg).join(' ') });
+          renderLogs();
+        }
+
+        function pushError(err) {
+          consoleLogs.push({ err: true, text: err?.stack || err?.message || String(err) });
+          renderLogs();
+        }
+
+        const WATCHED_EVENTS = [
+          'view.change',
+          'selection.end',
+          'feature.click',
+          'feature.select',
+          'feature.add',
+          'feature.change',
+          'layer.change',
+          'track.change',
+          'restriction.change',
+          'orf.change',
+        ];
+        for (const evName of WATCHED_EVENTS) {
+          pgViewer.addEventListener(evName, (e) => {
+            const d = e.detail;
+            let summary = '';
+            if (evName === 'view.change') summary = d?.view || '';
+            else if (evName === 'selection.end')
+              summary = d ? `${d.start}..${d.end} (${d.length} bp)` : 'cleared';
+            else if (evName === 'feature.click' || evName === 'feature.select')
+              summary = d?.feature?.name || '';
+            else if (evName === 'feature.add')
+              summary = (d?.features || []).map((f) => f.name).join(', ');
+            else if (evName === 'layer.change') summary = `${d?.layer?.id || ''} (${d?.change})`;
+            else if (evName === 'track.change') summary = `${d?.track?.id || ''} (${d?.change})`;
+            else if (evName === 'restriction.change')
+              summary = d?.show ? `show (${d.filter})` : 'hidden';
+            else if (evName === 'orf.change')
+              summary = d?.show ? `show (>=${d.min_length} aa)` : 'hidden';
+            else summary = formatArg(d);
+            eventLogs.push({ event: evName, text: summary });
+            if (eventLogs.length > 60) eventLogs.shift();
+            renderLogs();
+          });
+        }
+
+        async function loadPgSample(sampleName, forceReload = false) {
+          if (!forceReload && pgLoadedSample === sampleName) return;
+          const entry = samples[sampleName];
+          if (!entry) return;
+          pgLoadedSample = sampleName;
+          pgSampleTag.textContent = `Loaded: ${sampleName}`;
+          await pgViewer.load(entry.text, { file_name: entry.file });
+        }
+
+        async function resetPgState() {
+          for (const t of pgViewer.get_tracks ? pgViewer.get_tracks() : []) {
+            pgViewer.remove_track(t.id);
+          }
+          for (const l of pgViewer.get_layers ? pgViewer.get_layers() : []) {
+            pgViewer.remove_layer(l.id);
+          }
+          pgViewer.set_restriction({ show: false });
+          pgViewer.set_orf({ show: false });
+          pgViewer.set_selection_color(null);
+          pgViewer.set_feature_height(18);
+          pgViewer.clear_selection();
+        }
+
+        let pgRunSeq = 0;
+
+        async function runPlayground({ resetFirst = false } = {}) {
+          const runId = ++pgRunSeq;
+          consoleLogs.length = 0;
+          activeConsoleTab = 'console';
+          updateConsoleTabs();
+          try {
+            await loadPgSample(activeRecipe.sample, resetFirst);
+            if (runId !== pgRunSeq) return;
+            if (resetFirst) await resetPgState();
+            const scopedLog = (...args) => {
+              if (runId === pgRunSeq) pushConsole(...args);
+            };
+            const fn = new Function(
+              'el',
+              'log',
+              'Fivethree',
+              `return (async () => {\n${pgCodeEl.value}\n})();`,
+            );
+            const result = await fn(pgViewer, scopedLog, window.Fivethree);
+            if (runId !== pgRunSeq) return;
+            if (result !== undefined) pushConsole(result);
+            else if (!consoleLogs.length) pushConsole('Done.');
+          } catch (err) {
+            if (runId === pgRunSeq) pushError(err);
+          }
+        }
+
+        function selectRecipe(recipe, autoRun = true) {
+          activeRecipe = recipe;
+          pgDescEl.textContent = recipe.desc;
+          pgCodeEl.value = recipe.code;
+          for (const btn of pgRecipesEl.querySelectorAll('.pill')) {
+            btn.classList.toggle('active', btn.dataset.recipe === recipe.id);
+          }
+          if (autoRun) runPlayground({ resetFirst: true });
+        }
+
+        for (const recipe of RECIPES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill';
+          btn.dataset.recipe = recipe.id;
+          btn.textContent = recipe.label;
+          btn.addEventListener('click', () => selectRecipe(recipe, true));
+          pgRecipesEl.append(btn);
+        }
+
+        document.getElementById('pg-run').addEventListener('click', () => runPlayground());
+        document.getElementById('pg-reset').addEventListener('click', () => {
+          pgCodeEl.value = activeRecipe.code;
+          runPlayground({ resetFirst: true });
+        });
+        document.getElementById('pg-copy').addEventListener('click', async (e) => {
+          try {
+            await navigator.clipboard.writeText(pgCodeEl.value);
+            const btn = e.currentTarget;
+            const prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => (btn.textContent = prev), 1200);
+          } catch {
+            pushError(new Error('Clipboard unavailable in this browser context'));
+          }
+        });
+
+        pgCodeEl.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            runPlayground();
+          } else if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = pgCodeEl.selectionStart;
+            const end = pgCodeEl.selectionEnd;
+            pgCodeEl.value = pgCodeEl.value.slice(0, start) + '  ' + pgCodeEl.value.slice(end);
+            pgCodeEl.selectionStart = pgCodeEl.selectionEnd = start + 2;
+          }
+        });
+
+        function updateConsoleTabs() {
+          for (const btn of document.querySelectorAll('[data-console-tab]')) {
+            btn.classList.toggle('active', btn.dataset.consoleTab === activeConsoleTab);
+          }
+          renderLogs();
+        }
+
+        for (const btn of document.querySelectorAll('[data-console-tab]')) {
+          btn.addEventListener('click', () => {
+            activeConsoleTab = btn.dataset.consoleTab;
+            updateConsoleTabs();
+          });
+        }
+
+        document.getElementById('pg-clear-log').addEventListener('click', () => {
+          if (activeConsoleTab === 'console') consoleLogs.length = 0;
+          else eventLogs.length = 0;
+          renderLogs();
+        });
+
+        if (pgViewer && pgViewer.set_theme) pgViewer.set_theme(theme.get());
+        const paramRecipe = new URLSearchParams(location.search).get('recipe');
+        const initialRecipe = RECIPES.find((r) => r.id === paramRecipe) || RECIPES[0];
+        selectRecipe(initialRecipe, true);
+      });
+    </script>
+  </body>
+</html>
