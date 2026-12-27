@@ -53,11 +53,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/another-parsec/fivethree.git"
+    "url": "git+https://github.com/newcambrian/fivethree.git"
   },
-  "homepage": "https://another-parsec.github.io/fivethree",
+  "homepage": "https://newcambrian.github.io/fivethree",
   "bugs": {
-    "url": "https://github.com/another-parsec/fivethree/issues"
+    "url": "https://github.com/newcambrian/fivethree/issues"
   },
   "author": "Ernst Schmid",
   "license": "MIT",

@@ -13,8 +13,8 @@ import { write_docs_html } from './docs.js';
 
 const root = path.resolve(fileURLToPath(import.meta.url), '../..');
 const site = path.join(root, 'site');
-const site_url = 'https://another-parsec.github.io/fivethree';
-const repo_url = 'https://github.com/another-parsec/fivethree';
+const site_url = 'https://newcambrian.github.io/fivethree';
+const repo_url = 'https://github.com/newcambrian/fivethree';
 const assets = [
   'icon-light.svg',
   'icon-dark.svg',

@@ -9,8 +9,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const REPO_URL = 'https://github.com/another-parsec/fivethree';
-const SITE_URL = 'https://another-parsec.github.io/fivethree';
+const REPO_URL = 'https://github.com/newcambrian/fivethree';
+const SITE_URL = 'https://newcambrian.github.io/fivethree';
 
 function escape_html(str) {
   return String(str)

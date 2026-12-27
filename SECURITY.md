@@ -4,7 +4,7 @@
 
 If you discover a security issue in Fivethree, please report it privately using GitHub's Security Advisories tab on this repository:
 
-https://github.com/another-parsec/fivethree/security/advisories/new
+https://github.com/newcambrian/fivethree/security/advisories/new
 
 Please include:
 

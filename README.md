@@ -3,8 +3,8 @@
 </p>
 
 <p>
-  <a href="https://github.com/another-parsec/fivethree/actions/workflows/ci.yml"
-    ><img alt="CI" src="https://github.com/another-parsec/fivethree/actions/workflows/ci.yml/badge.svg"
+  <a href="https://github.com/newcambrian/fivethree/actions/workflows/ci.yml"
+    ><img alt="CI" src="https://github.com/newcambrian/fivethree/actions/workflows/ci.yml/badge.svg"
   /></a>
   <a href="https://www.npmjs.com/package/fivethree"
     ><img alt="npm version" src="https://img.shields.io/npm/v/fivethree"
@@ -21,9 +21,9 @@ Open-source, embeddable, zero-dependency DNA and plasmid sequence viewer (`<five
 Circular, Linear, and Sequence views, built-in sequence analysis, and a DOM-free headless core
 (`fivethree/core`) for Node.js, Web Workers, and SSR.
 
-**[Live Demo & API Playground](https://another-parsec.github.io/fivethree/)** ·
+**[Live Demo & API Playground](https://newcambrian.github.io/fivethree/)** ·
 **[npm](https://www.npmjs.com/package/fivethree)** ·
-**[llms.txt](https://another-parsec.github.io/fivethree/llms.txt)** ·
+**[llms.txt](https://newcambrian.github.io/fivethree/llms.txt)** ·
 **[Agent Skill](skills/fivethree/SKILL.md)**
 
 ![Circular view of pEGFP-N1](docs/screenshot-circular.png)
@@ -576,7 +576,7 @@ npm run dev         # rebuild dist/ on change (no HTTP server)
 `dist/`, `examples/samples.js`, and `site/` are build output and are not committed. After
 `npm run build`, open `examples/index.html` to run the demo page locally (serve the repo root if the
 browser blocks local scripts). Pushes to `main` deploy `site/` to the
-[live demo](https://another-parsec.github.io/fivethree/) on GitHub Pages.
+[live demo](https://newcambrian.github.io/fivethree/) on GitHub Pages.
 
 Architecture & contributor guide: [ARCHITECTURE.md](ARCHITECTURE.md). See also
 [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -597,8 +597,8 @@ Architecture & contributor guide: [ARCHITECTURE.md](ARCHITECTURE.md). See also
 FiveThree ships machine-readable documentation and an integration skill so coding agents can wire up
 `<fivethree-view>` and `fivethree/core` accurately on the first try:
 
-- **LLM docs:** [`llms.txt`](https://another-parsec.github.io/fivethree/llms.txt) and
-  [`llms-full.txt`](https://another-parsec.github.io/fivethree/llms-full.txt) (generated from
+- **LLM docs:** [`llms.txt`](https://newcambrian.github.io/fivethree/llms.txt) and
+  [`llms-full.txt`](https://newcambrian.github.io/fivethree/llms-full.txt) (generated from
   canonical docs on every deploy)
 - **Integration skill:** [`skills/fivethree/SKILL.md`](skills/fivethree/SKILL.md) (with React,
   Next.js, Vue, Svelte, Node.js, and bioinformatics recipes in `skills/fivethree/references/`)
