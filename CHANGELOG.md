@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-27
+
+### Added
+
+- Coordinate conversion helpers (`to_one_based`, `to_zero_based`, `to_one_based_segments`, `to_zero_based_segments`) exported from `fivethree/core`
+- `CITATION.cff`, `context7.json`, `llms.txt` / `llms-full.txt`, and agent skill documentation (`skills/fivethree/`)
+- Dedicated Use Cases, Playground, and API Reference pages on the live demo site
+
+### Changed
+
+- Moved repository and GitHub Pages URLs to `newcambrian/fivethree`
+
 ## [0.1.2] - 2026-12-26
 
 ### Added
