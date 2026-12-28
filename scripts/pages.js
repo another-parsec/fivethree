@@ -21,6 +21,7 @@ const assets = [
   'logo-light.svg',
   'logo-dark.svg',
   'screenshot-circular.png',
+  'social-preview.png',
 ];
 
 async function require_file(file, hint) {

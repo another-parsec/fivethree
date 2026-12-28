@@ -341,6 +341,28 @@ export async function build_docs_html(root, { asset_prefix = '../docs/' } = {}) 
       content="Auto-generated documentation for fivethree v${escape_html(pkg.version)}: options, methods, events, framework integration (React, Next.js, Vue, Svelte, Node), bioinformatics recipes, and TypeScript declarations."
     />
     <link rel="canonical" href="${SITE_URL}/docs.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="fivethree" />
+    <meta property="og:title" content="fivethree Docs — API Reference, Guides & TypeScript Types" />
+    <meta
+      property="og:description"
+      content="Documentation for fivethree v${escape_html(pkg.version)}: options, methods, events, framework integration (React, Next.js, Vue, Svelte, Node), bioinformatics recipes, and TypeScript declarations."
+    />
+    <meta property="og:url" content="${SITE_URL}/docs.html" />
+    <meta property="og:image" content="${SITE_URL}/docs/social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="fivethree — Embeddable DNA & Plasmid Sequence Viewer (<fivethree-view>)"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="fivethree Docs — API Reference, Guides & TypeScript Types" />
+    <meta
+      name="twitter:description"
+      content="Documentation for fivethree v${escape_html(pkg.version)}: options, methods, events, framework integration, bioinformatics recipes, and TypeScript declarations."
+    />
+    <meta name="twitter:image" content="${SITE_URL}/docs/social-preview.png" />
     <link
       rel="icon"
       type="image/svg+xml"
